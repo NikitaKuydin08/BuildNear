@@ -51,6 +51,7 @@ async function Intro({ params, searchParams }: { params: Props["params"]; search
           defaultValue={draft}
           className="mt-3 min-h-[174px] w-full resize-none rounded-[16px] border border-line bg-card p-5 text-[15px] leading-[22px] text-ink"
         />
+        {sp.error === "words" && <p role="alert" className="mt-3 text-[13px] text-red-600"><T>Your introduction was not sent: it contains words that are not allowed here.</T></p>}
         <div className="mt-6 flex gap-3 text-muted">
           <span className="text-purple"><Icon name="chat" /></span>
           <p className="text-[13px] leading-[20px]">

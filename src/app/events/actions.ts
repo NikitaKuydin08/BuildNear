@@ -35,7 +35,9 @@ export async function checkIn(formData: FormData) {
   // "I want to explore" from the review screen (Figma 02) is saved as the profile's interests (tags).
   if (formData.has("explore")) {
     const tags = parseList(formData.get("explore"));
-    await db.update(users).set({ tags }).where(eq(users.id, userId));
+    // The Brain question is on the same screen, only for people who have not agreed yet. Not ticking it changes nothing.
+    const agreed = formData.get("aiConsent") === "on" ? { aiConsent: true } : {};
+    await db.update(users).set({ tags, ...agreed }).where(eq(users.id, userId));
   }
   // Shown only to people without GitHub who have no profile yet.
   if (formData.has("stack")) {

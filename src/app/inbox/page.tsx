@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
+import { NotificationHint } from "@/components/NotificationHint";
 import { TopBar } from "@/components/TopBar";
 import { EventPill, SectionLabel, Screen, Title, btnPrimary, btnSecondary } from "@/components/ui";
 import { T } from "@/i18n/client";
@@ -49,6 +50,8 @@ async function InboxView() {
         <T>{"A hello becomes\na conversation."}</T>
       </Title>
 
+      <NotificationHint />
+
       {pending.length > 0 && (
         <section className="mt-8">
           <SectionLabel><T>Requests for you</T></SectionLabel>
@@ -68,6 +71,7 @@ async function InboxView() {
                   <button name="decision" value="decline" className={`${btnSecondary} !w-auto px-6`}><T>Decline</T></button>
                   <button name="decision" value="accept" className={btnPrimary}><T>Accept</T></button>
                 </form>
+                <Link href={`/people/${r.userId}/report`} className="mt-1 block py-3 text-center text-[12px] text-muted underline underline-offset-2"><T>Report or block</T></Link>
               </li>
             ))}
           </ul>

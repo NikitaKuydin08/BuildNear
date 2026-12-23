@@ -4,19 +4,25 @@ import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
-import { signOut } from "@/auth";
+import { auth, signOut } from "@/auth";
 import { getDb } from "@/db";
 import { projects, userPhotos, users } from "@/db/schema";
-import { syncProfile } from "@/lib/brain";
+import { revokeApple } from "@/lib/apple";
+import { brainEnabled, syncProfile } from "@/lib/brain";
 import { FIELD_KEYS } from "@/lib/fields";
+import { isObjectionable } from "@/lib/objectionable";
 import { parseList } from "@/lib/parse-list";
 import { cleanEmail, cleanLinkedin, cleanTelegram, cleanWhatsapp } from "@/lib/contacts";
 import { getBrainUser } from "@/lib/queries";
 import { saveName } from "@/lib/save-name";
 import { requireUserId, safePath } from "@/lib/session";
+import { sessionToken } from "@/lib/session-token";
 
 const MEET = ["in_person", "open", "chat_first"];
 const WORK = ["employed", "looking", "hiring"];
+
+// Same rule as an invalid contact below: text that is not allowed is dropped, the rest is saved.
+const clean = (t: string) => (isObjectionable(t) ? "" : t);
 
 // Empty field = no contact. A filled but invalid field is dropped (the form shows the format it expects).
 function optional(v: FormDataEntryValue | null, clean: (s: string) => string | null) {
@@ -59,6 +65,8 @@ export async function saveProfile(formData: FormData) {
       tags: parseList(formData.get("tags")),
       meetPreference: MEET.includes(meet) ? meet : "open",
       workStatus: WORK.includes(work) ? work : null,
+      // The box is on the form only while the Brain is configured; without it the earlier answer stays.
+      ...(brainEnabled() ? { aiConsent: formData.get("aiConsent") === "on" } : {}),
       telegram: optional(formData.get("telegram"), cleanTelegram),
       whatsapp: optional(formData.get("whatsapp"), cleanWhatsapp),
       linkedin: optional(formData.get("linkedin"), cleanLinkedin),
@@ -69,13 +77,13 @@ export async function saveProfile(formData: FormData) {
   // One proudest project (shown on your profile and card) plus up to 3 other projects (profile only).
   const rows: (typeof projects.$inferInsert)[] = [];
   const read = (prefix: string, featured: boolean) => {
-    const title = String(formData.get(`${prefix}title`) ?? "").trim().slice(0, 60);
+    const title = clean(String(formData.get(`${prefix}title`) ?? "").trim().slice(0, 60));
     if (!title) return;
     const url = String(formData.get(`${prefix}url`) ?? "").trim();
     rows.push({
       userId,
       title,
-      description: String(formData.get(`${prefix}desc`) ?? "").trim().slice(0, 140),
+      description: clean(String(formData.get(`${prefix}desc`) ?? "").trim().slice(0, 140)),
       stack: parseList(formData.get(`${prefix}stack`), 8),
       url: /^https?:\/\//i.test(url) ? url.slice(0, 200) : null,
       // A project with a public link is public; one written by hand without a link stays private.
@@ -122,8 +130,12 @@ export async function removeProjectFromList(formData: FormData) {
 // Deletes the account and everything linked to it (profile, projects, check-ins, intro requests, old badge records).
 // The button asks for one confirmation in the browser before this runs.
 export async function deleteAccount() {
-  const userId = await requireUserId();
+  // Not requireUserId(): a suspended person must be able to delete their data too.
+  const userId = (await auth())?.user?.id;
+  if (!userId) redirect("/");
+  const apple = await sessionToken("appleToken");
   await getDb().delete(users).where(eq(users.id, userId));
+  if (apple) after(() => revokeApple(apple));
   await signOut({ redirectTo: "/?deleted=1" });
 }
 

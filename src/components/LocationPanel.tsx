@@ -3,6 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { Icon, btnPrimary, btnSecondary } from "@/components/ui";
+import { locate as getPosition, locationAllowed } from "@/lib/native";
 import { stopSharing, updateLocation } from "@/app/nearby/actions";
 import { T, useT } from "@/i18n/client";
 
@@ -15,18 +16,18 @@ export function LocationPanel({ sharing, until }: { sharing: boolean; until: str
 
   function locate() {
     setError(null);
-    if (!("geolocation" in navigator)) return setError(t("This browser can't share location."));
-    navigator.geolocation.getCurrentPosition(
-      (pos) => start(async () => { const r = await updateLocation(pos.coords.latitude, pos.coords.longitude); if (!r.ok) setError(t("Could not save your location.")); }),
-      (err) => setError(err.code === err.PERMISSION_DENIED ? t("Location permission was denied. You can allow it in your browser settings.") : t("Could not get your location.")),
-      { enableHighAccuracy: false, timeout: 10_000, maximumAge: 5 * 60_000 },
-    );
+    start(async () => {
+      const pos = await getPosition();
+      if (!pos.ok) return setError(pos.denied ? t("Location permission was denied. You can allow it in your settings.") : t("Could not get your location."));
+      const r = await updateLocation(pos.lat, pos.lon);
+      if (!r.ok) setError(t("Could not save your location."));
+    });
   }
 
   // If you already opted in and the browser already allows it, quietly refresh once each time this tab opens.
   useEffect(() => {
-    if (!sharing || !("permissions" in navigator)) return;
-    navigator.permissions.query({ name: "geolocation" }).then((p) => { if (p.state === "granted") locate(); }).catch(() => {});
+    if (!sharing) return;
+    locationAllowed().then((ok) => { if (ok) locate(); });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

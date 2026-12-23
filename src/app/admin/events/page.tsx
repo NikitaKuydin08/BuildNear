@@ -78,6 +78,7 @@ export default function AdminEventsPage(props: PageProps<"/admin/events">) {
     <main className="flex flex-col gap-4 p-4">
       <h1 className="text-2xl font-semibold">Organizer: events</h1>
       <Link href="/admin/evaluation" className="text-sm underline">Brain evaluation (admin)</Link>
+      <Link href="/admin/reports" className="text-sm underline">Reports about people</Link>
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <AdminView searchParams={props.searchParams} />
       </Suspense>

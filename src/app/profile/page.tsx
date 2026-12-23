@@ -4,11 +4,15 @@ import { signOut } from "@/auth";
 import { LanguagePicker } from "@/components/LanguagePicker";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { BackBar, Eyebrow, Screen, Title, btnPrimary, btnSecondary, firstName, inputCls } from "@/components/ui";
+import { AiConsent } from "@/components/AiConsent";
+import { DownloadDataButton } from "@/components/DownloadDataButton";
 import { FieldPicker } from "@/components/FieldPicker";
 import { DeleteAccountButton } from "@/components/DeleteAccountButton";
+import { brainEnabled } from "@/lib/brain";
 import { FIELD_KEYS } from "@/lib/fields";
 import { T } from "@/i18n/client";
 import { getT } from "@/i18n/server";
+import { signedInWith } from "@/lib/signed-in-with";
 import { isAdminLogin } from "@/lib/organizer";
 import { getUser, listProjects } from "@/lib/queries";
 import { requireUserId } from "@/lib/session";
@@ -40,7 +44,7 @@ async function ProfileForm({ searchParams }: { searchParams: PageProps<"/profile
         <PhotoUpload userId={me.id} name={me.name} photoAt={me.photoAt ? me.photoAt.getTime() : null} />
         <div>
           <p className="text-[18px] font-semibold">{me.name}</p>
-          <p className="text-[12px] text-muted">{me.githubLogin ? `@${me.githubLogin} · ${t("From GitHub")}` : t("Signed in with Google")}</p>
+          <p className="text-[12px] text-muted">{signedInWith(t, me)}</p>
           <p className="mt-2 text-[13px] leading-[19px] text-muted">{me.githubLogin ? t("Your stack comes from your public GitHub. Edit anything. Your contacts stay hidden until an intro is accepted.") : t("You write this profile yourself. The more you add, the better your matches. Your contacts stay hidden until an intro is accepted.")}</p>
           <Link href={`/people/${me.id}`} className="mt-2 inline-block text-[13px] font-semibold text-purple"><T>See how others see you</T></Link>
         </div>
@@ -126,6 +130,8 @@ async function ProfileForm({ searchParams }: { searchParams: PageProps<"/profile
         <label className={label}><T>Email</T><input name="contactEmail" type="email" defaultValue={me.contactEmail ?? ""} placeholder="you@example.com" autoCapitalize="none" className={input} /></label>
       </section>
 
+      {brainEnabled() && <AiConsent checked={me.aiConsent} />}
+
       {sp.saved && <p className="text-[13px] font-semibold text-purple"><T>Saved.</T></p>}
       <button className={btnPrimary} type="submit">
         <T>Save</T>
@@ -176,7 +182,9 @@ export default function ProfilePage(props: PageProps<"/profile">) {
         <AdminLink />
       </Suspense>
       <div className="flex flex-col gap-3">
-        <a href="/api/me/export" className={outlineBtn}><T>Download my data</T></a>
+        <Link href="/profile/blocked" className={outlineBtn}><T>Blocked people</T></Link>
+        <Link href="/support" className={outlineBtn}><T>Help and rules</T></Link>
+        <DownloadDataButton />
         <DeleteAccountButton />
         <form
           action={async () => {

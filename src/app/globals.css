@@ -89,3 +89,12 @@ button {
   outline: 3px solid var(--purple);
   outline-offset: 2px;
 }
+
+/* The iPhone app is the same site inside a native shell (class set in layout.tsx). */
+html.native .web-only,
+html:not(.native) .native-only {
+  display: none;
+}
+html.native {
+  -webkit-touch-callout: none;
+}
