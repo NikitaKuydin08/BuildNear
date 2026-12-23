@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { sendIntro } from "@/app/inbox/actions";
 import { Avatar } from "@/components/Avatar";
 import { BackBar, Icon, Lead, SectionLabel, Screen, Title, btnPrimary, firstName } from "@/components/ui";
+import { INTRO_MAX, introDraft } from "@/lib/intro-draft";
 import { canConnect, featuredFor, getUser, introStatesFor } from "@/lib/queries";
 import { requireUserId, safePath } from "@/lib/session";
 
@@ -25,17 +26,7 @@ async function Intro({ params, searchParams }: { params: Props["params"]; search
 
   const project = (await featuredFor([id])).get(id);
   const them = firstName(other.name);
-  const myStack = me.stack[0];
-  // A starting point, not a template to send as is: it uses what the two profiles really say.
-  const draft = [
-    `Hey ${them}!`,
-    myStack ? `I’m building with ${myStack}.` : "",
-    project ? `I’d love to hear about ${project.title}.` : "I’d love to hear about your project.",
-    "Want to compare notes?",
-  ]
-    .filter(Boolean)
-    .join(" ")
-    .slice(0, 200);
+  const draft = introDraft({ them, myStack: me.stack[0], project: project?.title });
 
   return (
     <Screen>
@@ -55,7 +46,7 @@ async function Intro({ params, searchParams }: { params: Props["params"]; search
         <SectionLabel className="mt-9">Your introduction</SectionLabel>
         <textarea
           name="message"
-          maxLength={200}
+          maxLength={INTRO_MAX}
           rows={5}
           defaultValue={draft}
           className="mt-3 min-h-[174px] w-full resize-none rounded-[16px] border border-line bg-card p-5 text-[15px] leading-[22px] text-ink"
@@ -72,7 +63,7 @@ async function Intro({ params, searchParams }: { params: Props["params"]; search
           Send introduction
         </button>
       </form>
-      <p className="mt-6 text-center text-[11px] text-muted">Your contacts stay hidden until they accept · Max 200 characters</p>
+      <p className="mt-6 text-center text-[11px] text-muted">Your contacts stay hidden until they accept · Max {INTRO_MAX} characters</p>
     </Screen>
   );
 }

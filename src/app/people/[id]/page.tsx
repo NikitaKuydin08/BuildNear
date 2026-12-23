@@ -6,8 +6,9 @@ import { BadgeShelf } from "@/components/BadgeShelf";
 import { IntroControl } from "@/components/IntroControl";
 import { MEET_BAND } from "@/components/PersonCard";
 import { SpecialBadges } from "@/components/SpecialBadges";
-import { BackBar, Chips, Icon, SectionLabel, Screen, btnSecondary } from "@/components/ui";
+import { BackBar, Chips, Icon, SectionLabel, Screen, btnSecondary, firstName } from "@/components/ui";
 import { FIELDS } from "@/lib/fields";
+import { introDraft } from "@/lib/intro-draft";
 import type { MeetPreference } from "@/lib/match";
 import { badgeFacts, canConnect, fieldProgress, getUser, introStatesFor, listProjects } from "@/lib/queries";
 import { requireUserId } from "@/lib/session";
@@ -23,7 +24,13 @@ async function Profile({ params }: { params: PageProps<"/people/[id]">["params"]
   const meId = await requireUserId(`/people/${id}`);
   const isMe = meId === id;
 
-  const [person, projects, progress, facts] = await Promise.all([getUser(id), listProjects(id), fieldProgress(id), badgeFacts(id)]);
+  const [person, projects, progress, facts, me] = await Promise.all([
+    getUser(id),
+    listProjects(id),
+    fieldProgress(id),
+    badgeFacts(id),
+    getUser(meId),
+  ]);
   if (!person) notFound();
 
   const states = isMe ? new Map() : await introStatesFor(meId, [id]);
@@ -42,7 +49,7 @@ async function Profile({ params }: { params: PageProps<"/people/[id]">["params"]
           <p className="text-[10px] font-semibold uppercase tracking-[1.2px] text-purple">{MEET_BAND[person.meetPreference as MeetPreference] ?? ""}</p>
         </div>
         <div className="px-5 pb-5">
-          <div className="-mt-6"><Avatar userId={person.id} name={person.name} photoAt={person.photoAt} size={80} /></div>
+          <div className="-mt-6 w-fit" data-person-picture={person.id}><Avatar userId={person.id} name={person.name} photoAt={person.photoAt} size={80} /></div>
           <h1 className="mt-4 text-[26px] font-semibold leading-[32px] tracking-[-0.4px]">{person.name}</h1>
           {person.workStatus && <p className="mt-1 text-[13px] text-muted">{WORK[person.workStatus]}</p>}
           {person.stack.length > 0 && (
@@ -107,7 +114,14 @@ async function Profile({ params }: { params: PageProps<"/people/[id]">["params"]
         {isMe ? (
           <Link href="/profile" className={btnSecondary}>Edit my profile</Link>
         ) : (
-          <IntroControl toUserId={id} back={`/people/${id}`} state={states.get(id)} />
+          <IntroControl
+            toUserId={id}
+            name={person.name}
+            photoAt={person.photoAt}
+            draft={introDraft({ them: firstName(person.name), myStack: me?.stack[0], project: proudest?.title })}
+            back={`/people/${id}`}
+            state={states.get(id)}
+          />
         )}
       </div>
     </Screen>
