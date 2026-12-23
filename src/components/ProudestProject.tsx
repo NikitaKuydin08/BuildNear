@@ -11,7 +11,7 @@ const outline = "flex min-h-12 w-full items-center justify-center rounded-[14px]
 
 // Collapsed by default. The fields stay in the form while hidden, so saving never loses the project.
 // Remove deletes the saved project right away (after a confirmation).
-export function ProudestProject({ initial }: { initial: P | null }) {
+export function ProudestProject({ initial, canImport }: { initial: P | null; canImport: boolean }) {
   const [current, setCurrent] = useState<P | null>(initial);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -58,7 +58,7 @@ export function ProudestProject({ initial }: { initial: P | null }) {
         <button type="button" onClick={() => setOpen(!open)} className={outline}>
           {open ? "Hide" : has ? "Edit" : "Write it myself"}
         </button>
-        <Link href="/profile/repos" className={outline}>Pick it from my GitHub repositories</Link>
+        {canImport && <Link href="/profile/repos" className={outline}>Pick it from my GitHub repositories</Link>}
         {has && !asking && (
           <button type="button" disabled={busy} onClick={() => setAsking(true)} className="min-h-11 text-sm text-muted underline disabled:opacity-50">
             {busy ? "Removing…" : "Remove proudest project"}
