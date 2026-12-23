@@ -18,7 +18,7 @@ export const users = pgTable("users", {
   meetPreference: text("meet_preference").notNull().default("open"),
   // 'employed' | 'looking' | 'hiring' | null (optional, opt-in)
   workStatus: text("work_status"),
-  // Optional: where the attendance badge is minted. Never shown to other users.
+  // No longer used: badges used to be minted to this address. Kept so existing data is not dropped by db:push. Never shown to other users.
   walletAddress: text("wallet_address"),
   // Contacts the user chooses to share. Revealed only to someone whose intro request is accepted.
   telegram: text("telegram"),
@@ -84,7 +84,8 @@ export const introRequests = pgTable(
   (t) => [unique("intro_pair").on(t.fromUserId, t.toUserId)],
 );
 
-// A minted attendance badge (ERC-721, non-transferable) on BSC testnet.
+// No longer used: records of the old blockchain badges. Today's badges are worked out from attendances (see lib/badge-levels.ts
+// and lib/special-badges.ts). Kept so existing rows are not dropped by db:push, and so "Download my data" stays complete.
 export const badges = pgTable(
   "badges",
   {

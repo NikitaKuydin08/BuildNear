@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 150" role="img" aria-labelledby="badge-title">
+  <title id="badge-title">First hello</title>
+  <style>
+    svg {
+      --enamel-light: #46397f;
+      --enamel-shade: #1d1740;
+      --symbol-light: #fff6df;
+      --symbol-shade: #f1c56d;
+      --champagne-light: #fff0d5;
+      --champagne-mid: #d5a879;
+      --champagne-edge: #a77b57;
+    }
+  </style>
+  <defs>
+    <linearGradient id="metal" x2=".22" y2="1">
+      <stop stop-color="var(--champagne-light)"/>
+      <stop offset=".32" stop-color="var(--champagne-mid)"/>
+      <stop offset=".65" stop-color="var(--champagne-light)"/>
+      <stop offset="1" stop-color="var(--champagne-edge)"/>
+    </linearGradient>
+    <linearGradient id="enamel" x2=".35" y2="1">
+      <stop stop-color="var(--enamel-light)"/>
+      <stop offset="1" stop-color="var(--enamel-shade)"/>
+    </linearGradient>
+    <linearGradient id="symbol" x2=".3" y2="1">
+      <stop stop-color="var(--symbol-light)"/>
+      <stop offset="1" stop-color="var(--symbol-shade)"/>
+    </linearGradient>
+  </defs>
+  <g id="ribbon" stroke-linejoin="round">
+    <path d="M62 104 48 143l16-4 9 9 15-38Z" fill="#7755dc" stroke="#4c33a3" stroke-width="1.5"/>
+    <path d="m118 104 14 39-16-4-9 9-15-38Z" fill="#6544c8" stroke="#4c33a3" stroke-width="1.5"/>
+  </g>
+  <g id="medal">
+    <circle cx="90" cy="73" r="56" fill="#513427"/>
+    <circle cx="90" cy="70" r="56" fill="url(#metal)" stroke="var(--champagne-edge)"/>
+    <circle cx="90" cy="70" r="52" fill="none" stroke="var(--champagne-light)"/>
+    <circle cx="90" cy="70" r="49" fill="url(#enamel)" stroke="var(--enamel-shade)" stroke-width="1.5"/>
+  </g>
+  <g id="symbol-art">
+    <path d="M66 46h30a8 8 0 0 1 8 8v13a8 8 0 0 1-8 8H78l-10 9v-9h-2a8 8 0 0 1-8-8V54a8 8 0 0 1 8-8Z" fill="url(#symbol)"/>
+    <path d="M94 61h22a7 7 0 0 1 7 7v11a7 7 0 0 1-7 7h-1v8l-9-8H94a7 7 0 0 1-7-7V68a7 7 0 0 1 7-7Z" fill="#a48bf5" stroke="var(--enamel-shade)" stroke-width="3"/>
+    <path d="M69 57v2M83 57v2M70 65q6 5 12 0" fill="none" stroke="var(--enamel-shade)" stroke-width="3" stroke-linecap="round"/>
+    <path d="M99 71v1.500M110 71v1.500M100 78q4.5 3.5 9 0" fill="none" stroke="var(--enamel-shade)" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+</svg>

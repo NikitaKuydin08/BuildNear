@@ -119,8 +119,7 @@ export async function removeProjectFromList(formData: FormData) {
   redirect("/profile/repos?removed=1");
 }
 
-// Deletes the account and everything linked to it (profile, projects, check-ins, intro requests, badge records).
-// The on-chain badge is public and permanent; the privacy page says so.
+// Deletes the account and everything linked to it (profile, projects, check-ins, intro requests, old badge records).
 // The button asks for one confirmation in the browser before this runs.
 export async function deleteAccount() {
   const userId = await requireUserId();

@@ -76,7 +76,7 @@ async function Arrival({ next }: { next: Promise<string | string[] | undefined> 
           <p className="mt-2 text-center text-[12px] text-muted">No GitHub? Use Google and write your profile yourself.</p>
         </form>
       )}
-      <p className="mt-4 text-center text-[12px] text-muted">No download. No wallet needed.</p>
+      <p className="mt-4 text-center text-[12px] text-muted">No download needed.</p>
       <p className="mt-3 text-center text-[11px] leading-[16px] text-muted">
         By signing in you agree to the <Link href="/privacy" className="underline">privacy notice</Link>: what we collect, why, and how to delete it.
       </p>

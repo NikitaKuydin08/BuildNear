@@ -1,7 +1,8 @@
 import { and, asc, desc, eq, inArray, isNotNull, lt, ne, or, sql } from "drizzle-orm";
 import { getDb } from "@/db";
-import { attendances, badges, events, introRequests, messages, projects, users } from "@/db/schema";
+import { attendances, events, introRequests, messages, projects, users } from "@/db/schema";
 import { contactLinks } from "@/lib/contacts";
+import type { BadgeFacts } from "@/lib/special-badges";
 import { distanceKm, isFresh, LOCATION_TTL_MS, NEARBY_KM } from "@/lib/presence";
 
 export async function getEventBySlug(slug: string) {
@@ -136,22 +137,33 @@ export async function listInbox(meId: string) {
   };
 }
 
-export async function getBadge(userId: string, eventId: string) {
-  const [row] = await getDb()
-    .select()
-    .from(badges)
-    .where(and(eq(badges.userId, userId), eq(badges.eventId, eventId)))
-    .limit(1);
-  return row ?? null;
+// Events a person really checked in to, newest first. Shown under their badges.
+export async function attendedEvents(userId: string) {
+  return getDb()
+    .select({ id: events.id, slug: events.slug, title: events.title, startsAt: events.startsAt })
+    .from(attendances)
+    .innerJoin(events, eq(attendances.eventId, events.id))
+    .where(and(eq(attendances.userId, userId), isNotNull(attendances.checkedInAt)))
+    .orderBy(desc(events.startsAt));
 }
 
-export async function listBadges(userId: string) {
-  return getDb()
-    .select({ badge: badges, event: events })
-    .from(badges)
-    .innerJoin(events, eq(badges.eventId, events.id))
-    .where(eq(badges.userId, userId))
-    .orderBy(desc(badges.createdAt));
+// The counts the special badges are worked out from (see lib/special-badges.ts).
+export async function badgeFacts(userId: string): Promise<BadgeFacts> {
+  const db = getDb();
+  const [[seen], [met], [proud]] = await Promise.all([
+    db
+      .select({ events: sql<number>`count(*)::int`, fields: sql<number>`count(distinct ${events.field})::int` })
+      .from(attendances)
+      .innerJoin(events, eq(attendances.eventId, events.id))
+      .where(and(eq(attendances.userId, userId), isNotNull(attendances.checkedInAt))),
+    // Two people can have a request in each direction, so count people, not requests.
+    db
+      .select({ n: sql<number>`count(distinct case when ${introRequests.fromUserId} = ${userId} then ${introRequests.toUserId} else ${introRequests.fromUserId} end)::int` })
+      .from(introRequests)
+      .where(and(eq(introRequests.status, "accepted"), or(eq(introRequests.fromUserId, userId), eq(introRequests.toUserId, userId)))),
+    db.select({ n: sql<number>`count(*)::int` }).from(projects).where(and(eq(projects.userId, userId), eq(projects.featured, true))),
+  ]);
+  return { events: Number(seen.events), fields: Number(seen.fields), connections: Number(met.n), proudest: Number(proud.n) > 0 };
 }
 
 // Events a person really checked in to, grouped by the event's field. Drives the leveled field badges.
@@ -290,16 +302,4 @@ export async function eventTitles(ids: string[]) {
   const rows = await getDb().select({ id: events.id, title: events.title }).from(events).where(inArray(events.id, uniq));
   for (const r of rows) out.set(r.id, r.title);
   return out;
-}
-
-// Checked-in events that have no on-chain badge yet: what the wallet claim screen can offer.
-export async function claimableEvents(userId: string) {
-  const rows = await getDb()
-    .select({ event: events, checkedInAt: attendances.checkedInAt, txHash: badges.txHash })
-    .from(attendances)
-    .innerJoin(events, eq(attendances.eventId, events.id))
-    .leftJoin(badges, and(eq(badges.eventId, events.id), eq(badges.userId, userId)))
-    .where(and(eq(attendances.userId, userId), isNotNull(attendances.checkedInAt)))
-    .orderBy(desc(attendances.checkedInAt));
-  return rows.filter((r) => !r.txHash).map((r) => r.event);
 }
