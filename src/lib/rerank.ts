@@ -4,7 +4,7 @@ import { rankingLogs } from "@/db/schema";
 import { blendRanking } from "@/lib/blend";
 import { brainEnabled, brainPicks, type BrainUser } from "@/lib/brain";
 
-type Item = { user: { id: string; name: string; githubLogin: string }; match: { score: number } };
+type Item = { user: { id: string; name: string; githubLogin: string | null }; match: { score: number } };
 export type Reranked<T> = T & { brain?: number; note?: string };
 
 // Takes the plain ranking (best first) and lets the Living Brain re-rank the top few (formula: src/lib/blend.ts).

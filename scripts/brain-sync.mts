@@ -14,7 +14,7 @@ const db = drizzle({ client: neon(process.env.DATABASE_URL!), schema });
 const realOnly = process.argv.includes("--real-only");
 const all = await db.select().from(schema.users);
 // --real-only skips the fake demo people (github ids starting with "demo-").
-const users = realOnly ? all.filter((u) => !u.githubId.startsWith("demo-")) : all;
+const users = realOnly ? all.filter((u) => !u.githubId?.startsWith("demo-")) : all;
 const featured = await db.select().from(schema.projects).where(eq(schema.projects.featured, true));
 let ok = 0;
 for (const u of users) {

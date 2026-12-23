@@ -2,7 +2,6 @@
 //   npm run db:clear         removes the DEMO data only (fake people, "-demo" events, and everything linked to them).
 //                            Your real account stays, and so do your own profile and projects.
 //   npm run db:clear -- --all   removes EVERYTHING, including real accounts (they sign in again and get fresh profiles).
-// The blockchain keeps any badges already minted; this only clears the database.
 import nextEnv from "@next/env";
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";

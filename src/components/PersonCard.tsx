@@ -25,6 +25,7 @@ export type PersonCardProps = {
   photoAt?: Date | null;
   name: string;
   stack: string[];
+  fromGitHub?: boolean;
   topics: string[];
   tags?: string[];
   meetPreference: MeetPreference;
@@ -71,7 +72,7 @@ export function PersonCard(p: PersonCardProps) {
 
         {p.stack.length > 0 && (
           <>
-            <p className="mt-5 text-[10px] font-semibold uppercase tracking-[1.1px] text-muted"><T>Builds with · From GitHub</T></p>
+            <p className="mt-5 text-[10px] font-semibold uppercase tracking-[1.1px] text-muted"><T>{p.fromGitHub ? msg("Builds with · From GitHub") : msg("Builds with")}</T></p>
             <div className="mt-2.5">
               <Chips items={p.stack} />
             </div>

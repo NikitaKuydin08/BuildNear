@@ -1,5 +1,6 @@
 import NextAuth from "next-auth";
 import GitHub from "next-auth/providers/github";
+import Google from "next-auth/providers/google";
 import { and, eq, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { users } from "@/db/schema";
@@ -38,14 +39,33 @@ async function fetchStackFromGitHub(login: string, token?: string) {
   }
 }
 
-// AUTH_GITHUB_ID, AUTH_GITHUB_SECRET and AUTH_SECRET are read from the environment automatically.
+// Google sign-in stays off (no button, no provider) until both values are set.
+export const googleEnabled = !!(process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET);
+
+// Only the name is asked for: no email scope. "select_account" lets people on a shared device pick the right account.
+const google = Google({ authorization: { params: { scope: "openid profile", prompt: "select_account" } } });
+
+// First sign-in creates the user. Later ones only find it: the person edits their name in the app, so Google never overwrites it.
+async function upsertGoogleUser(sub: string, name?: string | null) {
+  const [row] = await getDb()
+    .insert(users)
+    .values({ googleId: sub, name: name?.trim().slice(0, 60) || "Builder" })
+    // A no-op update, so "returning" also gives the id of a row that already exists.
+    .onConflictDoUpdate({ target: users.googleId, set: { googleId: sub } })
+    .returning({ id: users.id });
+  return row.id;
+}
+
+// AUTH_GITHUB_ID, AUTH_GITHUB_SECRET, AUTH_GOOGLE_ID, AUTH_GOOGLE_SECRET and AUTH_SECRET are read from the environment automatically.
 export const { handlers, auth, signIn, signOut } = NextAuth({
-  providers: [GitHub],
+  providers: googleEnabled ? [GitHub, google] : [GitHub],
   session: { strategy: "jwt" },
   callbacks: {
     async jwt({ token, account, profile }) {
       // Runs with `account` and `profile` only at sign-in: upsert the user, keep our own id in the token.
-      if (account && profile) {
+      if (account?.provider === "google" && profile?.sub) {
+        token.uid = await upsertGoogleUser(profile.sub, profile.name);
+      } else if (account?.provider === "github" && profile) {
         const gh = profile as unknown as GitHubProfile;
         const db = getDb();
         const [row] = await db

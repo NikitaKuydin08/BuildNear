@@ -5,11 +5,13 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { getDb } from "@/db";
-import { attendances, badges, users } from "@/db/schema";
-import { confirmMint, hasBadgeOnChain, isMinterAddress, isWallet, sendMint } from "@/lib/chain";
+import { attendances, users } from "@/db/schema";
+import { FIELD_KEYS } from "@/lib/fields";
+import { parseList } from "@/lib/parse-list";
 import { verifyToken } from "@/lib/qr-token";
 import { recordCheckIn, syncProfile } from "@/lib/brain";
-import { getBadge, getBrainUser, getEventBySlug } from "@/lib/queries";
+import { getBrainUser, getEventBySlug } from "@/lib/queries";
+import { saveName } from "@/lib/save-name";
 import { requireUserId } from "@/lib/session";
 
 // Entering the venue code proves presence: valid only during the event window (2 h early to the end).
@@ -32,8 +34,14 @@ export async function checkIn(formData: FormData) {
   const db = getDb();
   // "I want to explore" from the review screen (Figma 02) is saved as the profile's interests (tags).
   if (formData.has("explore")) {
-    const tags = [...new Set(String(formData.get("explore") ?? "").split(",").map((x) => x.trim().slice(0, 30)).filter(Boolean))].slice(0, 12);
+    const tags = parseList(formData.get("explore"));
     await db.update(users).set({ tags }).where(eq(users.id, userId));
+  }
+  // Shown only to people without GitHub who have no profile yet.
+  if (formData.has("stack")) {
+    await saveName(userId, formData.get("name"));
+    const topics = formData.getAll("field").map(String).filter((k) => FIELD_KEYS.includes(k));
+    await db.update(users).set({ stack: parseList(formData.get("stack")), topics }).where(eq(users.id, userId));
   }
   await db.insert(attendances).values({ userId, eventId: event.id }).onConflictDoNothing();
   await db
@@ -68,7 +76,7 @@ export async function joinEvent(formData: FormData) {
   redirect(`/events/${slug}`);
 }
 
-// "I left": stop showing as here now. Your check-in (and so your badge right) stays.
+// "I left": stop showing as here now. Your check-in (and so your badges) stays.
 export async function leaveEvent(formData: FormData) {
   const userId = await requireUserId();
   const slug = String(formData.get("slug") ?? "");
@@ -81,59 +89,4 @@ export async function leaveEvent(formData: FormData) {
   revalidatePath(`/events/${slug}`);
   revalidatePath("/people");
   redirect(`/events/${slug}/visibility`);
-}
-
-// Mint the attendance badge. Requires a venue check-in; one badge per (user, event).
-// The app's wallet pays gas. The wallet address is saved on the profile for next time.
-export async function claimBadge(formData: FormData) {
-  const userId = await requireUserId();
-  const slug = String(formData.get("slug") ?? "");
-  const wallet = String(formData.get("wallet") ?? "").trim();
-  const event = await getEventBySlug(slug);
-  if (!event) redirect("/events");
-  // The claim lives on the Badges tab (Figma 18 · wallet claim, 19 · claimed).
-  const back = `/badges/wallet?event=${encodeURIComponent(slug)}`;
-  const done = `/badges/claimed?event=${encodeURIComponent(slug)}`;
-
-  if (!isWallet(wallet)) redirect(`${back}&error=wallet`);
-  // Guard against pasting the app's own minter address by mistake.
-  if (isMinterAddress(wallet)) redirect(`${back}&error=minter`);
-
-  const db = getDb();
-  const [att] = await db
-    .select()
-    .from(attendances)
-    .where(and(eq(attendances.userId, userId), eq(attendances.eventId, event.id)))
-    .limit(1);
-  if (!att?.checkedInAt) redirect(`${back}&error=notchecked`);
-  if (await getBadge(userId, event.id)) redirect(done);
-
-  await db.update(users).set({ walletAddress: wallet }).where(eq(users.id, userId));
-
-  // The contract allows one badge per wallet and event. If this wallet already has one, minting again would only revert.
-  let onChain = false;
-  try {
-    onChain = await hasBadgeOnChain(wallet, event.slug);
-  } catch {}
-  if (onChain) redirect(`${back}&error=onchain`);
-
-  // Two steps, so a slow confirmation can never leave the user stuck: send, save the hash, then wait.
-  let txHash: string;
-  try {
-    txHash = await sendMint(wallet, event.slug, event.title);
-  } catch (e) {
-    console.error("mint failed", e instanceof Error ? e.message : e);
-    redirect(`${back}&error=mint`);
-  }
-  await db.insert(badges).values({ userId, eventId: event.id, wallet, txHash }).onConflictDoNothing();
-  const result = await confirmMint(txHash);
-  if (result.state === "confirmed") {
-    await db.update(badges).set({ tokenId: result.tokenId }).where(and(eq(badges.userId, userId), eq(badges.eventId, event.id)));
-  } else if (result.state === "reverted") {
-    await db.delete(badges).where(and(eq(badges.userId, userId), eq(badges.eventId, event.id)));
-    redirect(`${back}&error=mint`);
-  }
-  // "pending" keeps the saved hash: the claimed screen checks it again later.
-  revalidatePath("/badges");
-  redirect(done);
 }
