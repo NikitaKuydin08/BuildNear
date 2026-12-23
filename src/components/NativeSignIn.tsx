@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { forgetDevice } from "@/app/device/actions";
 import { btnPrimary } from "@/components/ui";
+import { T } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 import { pushToken, signInNatively } from "@/lib/native";
 
 // The sign-in button of the iPhone app. The sheet it opens shows the normal sign-in page with every sign-in option.
@@ -24,8 +26,8 @@ export function NativeSignIn({ next }: { next: string }) {
 
   return (
     <div className="native-only mt-8">
-      <button type="button" onClick={go} disabled={state === "busy"} className={btnPrimary}>{state === "busy" ? "Signing in…" : "Sign in"}</button>
-      {state === "failed" && <p role="alert" className="mt-3 text-center text-[13px] text-red-600">Sign-in did not finish. Please try again.</p>}
+      <button type="button" onClick={go} disabled={state === "busy"} className={btnPrimary}><T>{state === "busy" ? msg("Signing in…") : msg("Sign in")}</T></button>
+      {state === "failed" && <p role="alert" className="mt-3 text-center text-[13px] text-red-600"><T>Sign-in did not finish. Please try again.</T></p>}
     </div>
   );
 }

@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import jsQR from "jsqr";
 import { isNative, scanQr } from "@/lib/native";
 import { btnPrimary, btnSecondary } from "@/components/ui";
+import { T } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 // The path to open when the QR is a check-in link of this event on this site, else null.
 function checkInPath(data: string, slug: string) {
@@ -21,18 +23,18 @@ function checkInPath(data: string, slug: string) {
 export function QrScanner({ slug }: { slug: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
   const video = useRef<HTMLVideoElement>(null);
 
   // In the iPhone app the system scanner is used; the web camera below is the fallback.
   async function begin() {
-    setMsg(null);
+    setProblem(null);
     if (!isNative()) return setOpen(true);
     const r = await scanQr();
     if (!r.ok) return r.why === "unavailable" ? setOpen(true) : undefined;
     const path = checkInPath(r.value, slug);
     if (path) router.push(path);
-    else setMsg("That QR is not for this event.");
+    else setProblem(msg("That QR is not for this event."));
   }
 
   useEffect(() => {
@@ -51,7 +53,7 @@ export function QrScanner({ slug }: { slug: string }) {
 
     function handle(data: string) {
       const path = checkInPath(data, slug);
-      if (!path) return setMsg("That QR is not for this event.");
+      if (!path) return setProblem(msg("That QR is not for this event."));
       stop();
       setOpen(false);
       router.push(path);
@@ -82,7 +84,7 @@ export function QrScanner({ slug }: { slug: string }) {
         }
         raf = requestAnimationFrame(tick);
       } catch {
-        setMsg("Camera not available. Allow camera access, or use your phone's camera app to scan the QR.");
+        setProblem(msg("Camera not available. Allow camera access, or use your phone's camera app to scan the QR."));
         setOpen(false);
       }
     })();
@@ -96,7 +98,7 @@ export function QrScanner({ slug }: { slug: string }) {
         <div className="flex flex-col gap-2">
           <video ref={video} playsInline muted className="aspect-square w-full rounded-[18px] bg-black object-cover" />
           <button onClick={() => setOpen(false)} className={btnSecondary}>
-            Cancel
+            <T>Cancel</T>
           </button>
         </div>
       ) : (
@@ -104,10 +106,10 @@ export function QrScanner({ slug }: { slug: string }) {
           onClick={begin}
           className={btnPrimary}
         >
-          Scan QR to check in
+          <T>Scan QR to check in</T>
         </button>
       )}
-      {msg && <p className="text-[13px] text-red-600">{msg}</p>}
+      {problem && <p className="text-[13px] text-red-600"><T>{problem}</T></p>}
     </div>
   );
 }

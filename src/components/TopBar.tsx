@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { auth } from "@/auth";
 import { Avatar } from "@/components/Avatar";
 import { Icon } from "@/components/ui";
+import { T } from "@/i18n/client";
 import { getUser } from "@/lib/queries";
 
 async function Me() {
@@ -14,8 +15,9 @@ async function Me() {
   const me = await getUser(id);
   if (!me) return null;
   return (
-    <Link href="/profile" aria-label="My profile" className="rounded-full">
+    <Link href="/profile" className="rounded-full">
       <Avatar userId={me.id} name={me.name} photoAt={me.photoAt} size={44} round />
+      <span className="sr-only"><T>My profile</T></span>
     </Link>
   );
 }

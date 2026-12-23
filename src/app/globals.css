@@ -67,6 +67,11 @@ body {
   overscroll-behavior-y: none;
 }
 
+/* Thai has no capital letters, and spaced-out letters are hard to read in it. */
+:lang(th) .uppercase {
+  letter-spacing: normal;
+}
+
 /* iPhone: 16px or larger inputs stop Safari from zooming the page on focus. */
 input,
 select,

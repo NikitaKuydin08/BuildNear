@@ -1,17 +1,18 @@
 import { and, eq, isNull, or, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { blocks, users } from "@/db/schema";
+import { msg } from "@/i18n/msg";
 
 // Reporting, blocking and suspension. Kept in one place so every list and every action follows the same rule.
 
 export const REPORT_REASONS = [
-  { key: "harassment", label: "Harassment, threats or bullying" },
-  { key: "sexual", label: "Unwanted sexual content" },
-  { key: "hate", label: "Hate speech" },
-  { key: "spam", label: "Spam or a scam" },
-  { key: "fake", label: "Fake profile or pretending to be someone" },
-  { key: "minor", label: "Someone under 18" },
-  { key: "other", label: "Something else" },
+  { key: "harassment", label: msg("Harassment, threats or bullying") },
+  { key: "sexual", label: msg("Unwanted sexual content") },
+  { key: "hate", label: msg("Hate speech") },
+  { key: "spam", label: msg("Spam or a scam") },
+  { key: "fake", label: msg("Fake profile or pretending to be someone") },
+  { key: "minor", label: msg("Someone under 18") },
+  { key: "other", label: msg("Something else") },
 ] as const;
 export const REASON_KEYS: string[] = REPORT_REASONS.map((r) => r.key);
 export const MAX_DETAILS = 500;
@@ -47,9 +48,10 @@ export async function blockedIds(meId: string) {
   return new Set(rows.map((r) => (r.blockerId === meId ? r.blockedId : r.blockerId)));
 }
 
-export async function isSuspended(userId: string) {
+// "missing": the session cookie is valid, but its account is gone (deleted on another device, or removed from the database).
+export async function accountState(userId: string): Promise<"ok" | "suspended" | "missing"> {
   const [row] = await getDb().select({ at: users.suspendedAt }).from(users).where(eq(users.id, userId)).limit(1);
-  return !!row?.at;
+  return !row ? "missing" : row.at ? "suspended" : "ok";
 }
 
 export async function listBlocked(meId: string) {

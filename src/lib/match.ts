@@ -1,3 +1,5 @@
+import { msg, type Message } from "../i18n/msg.ts";
+
 export type MeetPreference = "in_person" | "open" | "chat_first";
 export type WorkStatus = "employed" | "looking" | "hiring" | null;
 export type Relationship = "peers" | "complementary" | "cross_domain" | "low";
@@ -14,7 +16,7 @@ export type MatchResult = {
   score: number; // 0-100
   relationship: Relationship;
   action: "meet" | "chat";
-  why: string;
+  why: Message[]; // sentences, translated when they are shown
 };
 
 const norm = (xs: string[]) =>
@@ -30,27 +32,28 @@ export function scorePair(me: Person, other: Person): MatchResult {
   const sharedField = shared([...me.topics, ...me.tags], norm([...other.topics, ...other.tags]));
   const sameStack = sharedStack.length > 0;
   const sameField = sharedField.length > 0;
+  const values = { stack: pretty(sharedStack), field: pretty(sharedField) };
 
   let relationship: Relationship;
   let score: number;
-  const reasons: string[] = [];
+  const reasons: Message[] = [];
 
   if (sameStack && sameField) {
     relationship = "peers";
     score = 70;
-    reasons.push(`You both use ${pretty(sharedStack)} and care about ${pretty(sharedField)}`);
+    reasons.push({ text: msg("You both use {stack} and care about {field}."), values });
   } else if (!sameStack && sameField) {
     relationship = "complementary";
     score = 80;
-    reasons.push(`Same field (${pretty(sharedField)}) with a different stack, a good pairing for a team`);
+    reasons.push({ text: msg("Same field ({field}) with a different stack, a good pairing for a team."), values });
   } else if (sameStack && !sameField) {
     relationship = "cross_domain";
     score = 50;
-    reasons.push(`Same tools (${pretty(sharedStack)}) in a different field`);
+    reasons.push({ text: msg("Same tools ({stack}) in a different field."), values });
   } else {
     relationship = "low";
     score = 10;
-    reasons.push("Not much in common yet");
+    reasons.push({ text: msg("Not much in common yet.") });
   }
 
   // More overlap, small bonus (max +15).
@@ -63,7 +66,7 @@ export function scorePair(me: Person, other: Person): MatchResult {
     (me.workStatus === "hiring" && other.workStatus === "looking");
   if (jobMatch) {
     score += 15;
-    reasons.push("One of you is hiring and the other is looking");
+    reasons.push({ text: msg("One of you is hiring and the other is looking.") });
   }
 
   // Meeting preference: shapes the suggestion and the order. Never excludes anyone.
@@ -71,12 +74,12 @@ export function scorePair(me: Person, other: Person): MatchResult {
   if (me.meetPreference === "chat_first" || other.meetPreference === "chat_first") {
     action = "chat";
     score -= 30;
-    reasons.push("Better to chat first");
+    reasons.push({ text: msg("Better to chat first.") });
   } else if (me.meetPreference === "in_person" && other.meetPreference === "in_person") {
     score += 10;
-    reasons.push("You both like meeting in person");
+    reasons.push({ text: msg("You both like meeting in person.") });
   }
 
   score = Math.max(0, Math.min(100, score));
-  return { score, relationship, action, why: reasons.join(". ") + "." };
+  return { score, relationship, action, why: reasons };
 }

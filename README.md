@@ -77,6 +77,10 @@ Badges are worked out from data the app already has, so there is no badge table 
 
 An earlier version minted attendance badges on a blockchain test network. That is gone. The old `badges` table and `users.wallet_address` column are unused and kept only so existing records are not lost.
 
+## Languages
+
+English, Thai, Russian, Japanese, Simplified Chinese and Spanish. The app follows the phone's language, and people can change it on the welcome page and on their profile. [src/i18n/README.md](src/i18n/README.md) explains how it works and how to add a language.
+
 ## Tech
 
 Next.js 16 (App Router, Cache Components), React 19, Tailwind CSS 4, Auth.js v5, Drizzle ORM on Neon Postgres, Living Brain SDK.

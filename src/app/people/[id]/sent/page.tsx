@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { withIndex } from "@/components/PersonDeck";
 import { BackBar, IconBubble, Lead, Screen, Title, btnPrimary, btnSecondary, firstName } from "@/components/ui";
+import { T } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 import { getUser, introStatesFor } from "@/lib/queries";
 import { requireUserId, safePath } from "@/lib/session";
 
@@ -28,11 +30,11 @@ async function Sent({ params, searchParams }: { params: Props["params"]; searchP
     return (
       <Screen>
         <div className="mt-8 self-center"><IconBubble name="check" /></div>
-        <Title size={30} className="mt-12">You’re connected<br />with {them}.</Title>
-        <Lead className="mt-4 text-[16px] leading-[24px]">You both said hello. Your chat is open and the contacts you each chose are shared.</Lead>
+        <Title size={30} className="mt-12"><T values={{ name: them }}>{"You’re connected\nwith {name}."}</T></Title>
+        <Lead className="mt-4 text-[16px] leading-[24px]"><T>You both said hello. Your chat is open and the contacts you each chose are shared.</T></Lead>
         <div className="mt-24 flex flex-col gap-3">
-          <Link href={`/inbox/${state.id}`} className={btnPrimary}>Open chat</Link>
-          <Link href={next} className={btnSecondary}>Meet someone else</Link>
+          <Link href={`/inbox/${state.id}`} className={btnPrimary}><T>Open chat</T></Link>
+          <Link href={next} className={btnSecondary}><T>Meet someone else</T></Link>
         </div>
       </Screen>
     );
@@ -41,9 +43,9 @@ async function Sent({ params, searchParams }: { params: Props["params"]; searchP
   if (!state) {
     return (
       <Screen>
-        <Title size={30} className="mt-8">That didn’t go through.</Title>
-        <Lead className="mt-4">You can say hello to people who joined the same event as you, or who are nearby right now.</Lead>
-        <Link href={back} className={`${btnPrimary} mt-10`}>Back</Link>
+        <Title size={30} className="mt-8"><T>That didn’t go through.</T></Title>
+        <Lead className="mt-4"><T>You can say hello to people who joined the same event as you, or who are nearby right now.</T></Lead>
+        <Link href={back} className={`${btnPrimary} mt-10`}><T>Back</T></Link>
       </Screen>
     );
   }
@@ -53,22 +55,18 @@ async function Sent({ params, searchParams }: { params: Props["params"]; searchP
     <Screen>
       <div className="mt-8 self-center"><IconBubble name="send" /></div>
       <Title size={30} className="mt-12">
-        A good conversation
-        <br />
-        starts somewhere.
+        <T>{"A good conversation\nstarts somewhere."}</T>
       </Title>
       <Lead className="mt-4 text-[16px] leading-[24px]">
-        Your introduction is with {them}.
-        <br />
-        When they accept, you can chat here.
+        <T values={{ name: them }}>{"Your introduction is with {name}.\nWhen they accept, you can chat here."}</T>
       </Lead>
       <div className="mt-8 rounded-[16px] bg-card p-4">
-        <p className="text-[15px] font-semibold">{waiting ? "Waiting for a reply" : state.status === "declined" ? "Not this time" : "Waiting for you"}</p>
-        <p className="mt-1.5 text-[12px] text-muted">You can keep meeting other builders.</p>
+        <p className="text-[15px] font-semibold"><T>{waiting ? msg("Waiting for a reply") : state.status === "declined" ? msg("Not this time") : msg("Waiting for you")}</T></p>
+        <p className="mt-1.5 text-[12px] text-muted"><T>You can keep meeting other builders.</T></p>
       </div>
       <div className="mt-16 flex flex-col gap-3">
-        <Link href="/inbox" className={btnPrimary}>View connections</Link>
-        <Link href={next} className={btnSecondary}>Meet someone else</Link>
+        <Link href="/inbox" className={btnPrimary}><T>View connections</T></Link>
+        <Link href={next} className={btnSecondary}><T>Meet someone else</T></Link>
       </div>
     </Screen>
   );
@@ -77,8 +75,8 @@ async function Sent({ params, searchParams }: { params: Props["params"]; searchP
 export default function SentPage(props: Props) {
   return (
     <>
-      <BackBar href="/inbox" title="Introduction sent" />
-      <Suspense fallback={<p className="p-5 text-muted">Loading…</p>}>
+      <BackBar href="/inbox" title={<T>Introduction sent</T>} />
+      <Suspense fallback={<p className="p-5 text-muted"><T>Loading…</T></p>}>
         <Sent params={props.params} searchParams={props.searchParams} />
       </Suspense>
     </>

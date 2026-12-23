@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { btnSecondary } from "@/components/ui";
+import { T } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 import { isNative } from "@/lib/native";
 
 // A browser saves the file by itself. An app has no downloads, so there the iPhone share sheet offers "Save to Files".
@@ -22,7 +24,7 @@ export function DownloadDataButton() {
 
   return (
     <a href="/api/me/export" onClick={onClick} className={btnSecondary}>
-      {file ? "Your data is ready: save it" : failed ? "Could not load it. Try again" : "Download my data"}
+      <T>{file ? msg("Your data is ready: save it") : failed ? msg("Could not load it. Try again") : msg("Download my data")}</T>
     </a>
   );
 }

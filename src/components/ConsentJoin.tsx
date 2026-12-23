@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AiConsent } from "@/components/AiConsent";
 import { Icon, btnPrimary } from "@/components/ui";
+import { T } from "@/i18n/client";
 
 // Figma 02/03: the "Join the event" button stays disabled until the visibility box is ticked.
 export function ConsentJoin({ eventTitle, askAi }: { eventTitle: string; askAi: boolean }) {
@@ -18,12 +19,12 @@ export function ConsentJoin({ eventTitle, askAi }: { eventTitle: string; askAi: 
           {ok && <Icon name="check" size={18} />}
         </span>
         <span className="text-[13px] font-semibold leading-[20px] text-ink">
-          Show my profile to people at {eventTitle}. I can hide it anytime.
+          <T values={{ event: eventTitle }}>{"Show my profile to people at {event}. I can hide it anytime."}</T>
         </span>
       </label>
       {askAi && <AiConsent className="mt-3" />}
       <button type="submit" disabled={!ok} className={`${btnPrimary} mt-8`}>
-        Join the event
+        <T>Join the event</T>
       </button>
     </>
   );

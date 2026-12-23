@@ -3,6 +3,8 @@ import { notFound, redirect } from "next/navigation";
 import { sendIntro } from "@/app/inbox/actions";
 import { Avatar } from "@/components/Avatar";
 import { BackBar, Icon, Lead, SectionLabel, Screen, Title, btnPrimary, firstName } from "@/components/ui";
+import { T } from "@/i18n/client";
+import { getT } from "@/i18n/server";
 import { INTRO_MAX, introDraft } from "@/lib/intro-draft";
 import { canConnect, featuredFor, getUser, introStatesFor } from "@/lib/queries";
 import { requireUserId, safePath } from "@/lib/session";
@@ -18,7 +20,7 @@ async function Intro({ params, searchParams }: { params: Props["params"]; search
   const meId = await requireUserId(`/people/${id}/intro`);
   if (meId === id) redirect("/profile");
 
-  const [me, other, states] = await Promise.all([getUser(meId), getUser(id), introStatesFor(meId, [id])]);
+  const [t, me, other, states] = await Promise.all([getT(), getUser(meId), getUser(id), introStatesFor(meId, [id])]);
   if (!me || !other) notFound();
   // Already asked (either way): the sent screen shows where it stands.
   if (states.get(id)) redirect(`/people/${id}/sent?back=${encodeURIComponent(back)}`);
@@ -26,7 +28,7 @@ async function Intro({ params, searchParams }: { params: Props["params"]; search
 
   const project = (await featuredFor([id])).get(id);
   const them = firstName(other.name);
-  const draft = introDraft({ them, myStack: me.stack[0], project: project?.title });
+  const draft = introDraft(t, { them, myStack: me.stack[0], project: project?.title });
 
   return (
     <Screen>
@@ -34,16 +36,14 @@ async function Intro({ params, searchParams }: { params: Props["params"]; search
         <Avatar userId={other.id} name={other.name} photoAt={other.photoAt} size={80} />
       </div>
       <Title size={32} className="mt-8">
-        Say hello
-        <br />
-        to {them}.
+        <T values={{ name: them }}>{"Say hello\nto {name}."}</T>
       </Title>
-      <Lead className="mt-4 text-[14px]">Start with something you have in common.</Lead>
+      <Lead className="mt-4 text-[14px]"><T>Start with something you have in common.</T></Lead>
 
       <form action={sendIntro} className="flex flex-col">
         <input type="hidden" name="toUserId" value={id} />
         <input type="hidden" name="back" value={`/people/${id}/sent?back=${encodeURIComponent(back)}`} />
-        <SectionLabel className="mt-9">Your introduction</SectionLabel>
+        <SectionLabel className="mt-9"><T>Your introduction</T></SectionLabel>
         <textarea
           name="message"
           maxLength={INTRO_MAX}
@@ -51,27 +51,25 @@ async function Intro({ params, searchParams }: { params: Props["params"]; search
           defaultValue={draft}
           className="mt-3 min-h-[174px] w-full resize-none rounded-[16px] border border-line bg-card p-5 text-[15px] leading-[22px] text-ink"
         />
-        {sp.error === "words" && <p role="alert" className="mt-3 text-[13px] text-red-600">Your introduction was not sent: it contains words that are not allowed here.</p>}
+        {sp.error === "words" && <p role="alert" className="mt-3 text-[13px] text-red-600"><T>Your introduction was not sent: it contains words that are not allowed here.</T></p>}
         <div className="mt-6 flex gap-3 text-muted">
           <span className="text-purple"><Icon name="chat" /></span>
           <p className="text-[13px] leading-[20px]">
-            A chat opens when they accept.
-            <br />
-            Give them something to reply to.
+            <T>{"A chat opens when they accept.\nGive them something to reply to."}</T>
           </p>
         </div>
         <button type="submit" className={`${btnPrimary} mt-10`}>
-          Send introduction
+          <T>Send introduction</T>
         </button>
       </form>
-      <p className="mt-6 text-center text-[11px] text-muted">Your contacts stay hidden until they accept · Max {INTRO_MAX} characters</p>
+      <p className="mt-6 text-center text-[11px] text-muted"><T values={{ max: INTRO_MAX }}>{"Your contacts stay hidden until they accept · Max {max} characters"}</T></p>
     </Screen>
   );
 }
 
 async function Back({ searchParams }: { searchParams: Props["searchParams"] }) {
   const sp = await searchParams;
-  return <BackBar href={safePath(sp.back, "/people")} title="Make a connection" />;
+  return <BackBar href={safePath(sp.back, "/people")} title={<T>Make a connection</T>} />;
 }
 
 export default function IntroPage(props: Props) {
@@ -80,7 +78,7 @@ export default function IntroPage(props: Props) {
       <Suspense fallback={null}>
         <Back searchParams={props.searchParams} />
       </Suspense>
-      <Suspense fallback={<p className="p-5 text-muted">Loading…</p>}>
+      <Suspense fallback={<p className="p-5 text-muted"><T>Loading…</T></p>}>
         <Intro params={props.params} searchParams={props.searchParams} />
       </Suspense>
     </>

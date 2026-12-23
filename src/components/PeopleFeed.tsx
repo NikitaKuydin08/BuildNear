@@ -2,6 +2,9 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { DeckEmpty, PersonDeck, withIndex, type DeckItem } from "@/components/PersonDeck";
 import type { PersonCardProps } from "@/components/PersonCard";
+import { T } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
+import { getT } from "@/i18n/server";
 import { brainEnabled, brainPicks } from "@/lib/brain";
 import { FIELDS } from "@/lib/fields";
 import { hasFilters, matchesFilters, NO_FILTERS, withFilters, type FeedFilters as Filters } from "@/lib/feed-filters";
@@ -57,15 +60,16 @@ export function cardOf(u: UserRow, extra: Partial<PersonCardProps> & { project?:
   };
 }
 
-const MEET_LABEL: Record<string, string> = { in_person: "Meets in person", open: "Open to meeting", chat_first: "Chat first" };
+const MEET_LABEL: Record<string, string> = { in_person: msg("Meets in person"), open: msg("Open to meeting"), chat_first: msg("Chat first") };
 
 // For you / Everyone (concept tabs) for one event, then the one-at-a-time deck.
 // Brain details (Brain / Across events tabs, Brain scores) are for admins only: the Brain still works quietly inside "For you" for everyone.
-export function PeopleFeed({ eventId, endsAt, base, meId, tab, admin = false, filters = NO_FILTERS, index = 0 }: { eventId: string; endsAt: Date; base: string; meId: string; tab: Tab; admin?: boolean; filters?: Filters; index?: number }) {
+export async function PeopleFeed({ eventId, endsAt, base, meId, tab, admin = false, filters = NO_FILTERS, index = 0 }: { eventId: string; endsAt: Date; base: string; meId: string; tab: Tab; admin?: boolean; filters?: Filters; index?: number }) {
+  const t = await getT();
   const fbase = withFilters(base, filters);
   const tabs: { id: Tab; label: string }[] = [
-    { id: "for-you", label: "For you" },
-    { id: "everyone", label: "Everyone" },
+    { id: "for-you", label: t("For you") },
+    { id: "everyone", label: t("Everyone") },
     ...(admin && brainEnabled()
       ? [
           { id: "brain" as Tab, label: "Brain" },
@@ -79,34 +83,34 @@ export function PeopleFeed({ eventId, endsAt, base, meId, tab, admin = false, fi
   const clear = `${path}?${keep.toString()}`;
   const active = [
     filters.stack,
-    filters.meet ? MEET_LABEL[filters.meet] : "",
-    filters.field ? (FIELDS.find((f) => f.key === filters.field)?.label ?? filters.field) : "",
+    filters.meet ? t(MEET_LABEL[filters.meet]) : "",
+    filters.field ? t(FIELDS.find((f) => f.key === filters.field)?.label ?? filters.field) : "",
   ].filter(Boolean);
 
   return (
     <>
       <div className="mt-5 flex gap-1 rounded-[12px] bg-line/70 p-1">
-        {tabs.map((t) => (
+        {tabs.map((x) => (
           <Link
-            key={t.id}
-            href={tabHref(fbase, t.id)}
-            className={`flex min-h-9 flex-1 items-center justify-center rounded-[9px] text-[12px] font-medium ${tab === t.id ? "bg-card text-ink shadow-sm" : "text-muted"}`}
+            key={x.id}
+            href={tabHref(fbase, x.id)}
+            className={`flex min-h-9 flex-1 items-center justify-center rounded-[9px] text-[12px] font-medium ${tab === x.id ? "bg-card text-ink shadow-sm" : "text-muted"}`}
           >
-            {t.label}
+            {x.label}
           </Link>
         ))}
       </div>
       {tab !== "across" && hasFilters(filters) && (
         <div className="mt-3 flex flex-wrap items-center gap-2 text-[12px]">
-          <span className="text-muted">Showing:</span>
+          <span className="text-muted"><T>Showing:</T></span>
           {active.map((a) => (
             <span key={a} className="rounded-[8px] bg-lilac px-2.5 py-1 font-medium text-purple">{a}</span>
           ))}
-          <Link href={clear} className="font-medium text-purple underline underline-offset-2">Show all</Link>
+          <Link href={clear} className="font-medium text-purple underline underline-offset-2"><T>Show all</T></Link>
         </div>
       )}
       <div className="mt-5">
-        <Suspense fallback={<p className="text-muted">Loading people…</p>}>
+        <Suspense fallback={<p className="text-muted"><T>Loading people…</T></p>}>
           <Feed eventId={eventId} endsAt={endsAt} base={tabHref(fbase, tab)} meId={meId} tab={tab} admin={admin} filters={filters} index={index} />
         </Suspense>
       </div>
@@ -116,13 +120,13 @@ export function PeopleFeed({ eventId, endsAt, base, meId, tab, admin = false, fi
 
 async function Feed({ eventId, endsAt, base, meId, tab, admin, filters, index }: { eventId: string; endsAt: Date; base: string; meId: string; tab: Tab; admin: boolean; filters: Filters; index: number }) {
   if (tab === "across" && admin) return <AcrossFeed meId={meId} base={base} index={index} />;
-  const [me, everyone] = await Promise.all([getUser(meId), listAttendees(eventId, meId)]);
+  const [t, me, everyone] = await Promise.all([getT(), getUser(meId), listAttendees(eventId, meId)]);
   if (everyone.length === 0) {
-    return <DeckEmpty title="You’re early." body="No one else has joined yet. People appear here as they check in." />;
+    return <DeckEmpty title={t("You’re early.")} body={t("No one else has joined yet. People appear here as they check in.")} />;
   }
   const rows = everyone.filter((r) => matchesFilters(r.user, filters));
   if (rows.length === 0) {
-    return <DeckEmpty title="No one with that, yet." body="Nobody here matches these filters. Try another stack or show everyone." />;
+    return <DeckEmpty title={t("No one with that, yet.")} body={t("Nobody here matches these filters. Try another stack or show everyone.")} />;
   }
   const ids = rows.map((r) => r.user.id);
   const [states, projectsBy] = await Promise.all([introStatesFor(meId, ids), featuredFor(ids)]);
@@ -140,7 +144,7 @@ async function Feed({ eventId, endsAt, base, meId, tab, admin, filters, index }:
       card: cardOf(user, {
         hereNow: isHere(checkedInAt, leftAt, endsAt),
         project: projectsBy.get(user.id),
-        why: scorePair(toPerson(me), toPerson(user)).why,
+        why: t.all(scorePair(toPerson(me), toPerson(user)).why),
         brainMatch: picks.get(user.id)!.similarity,
       }),
       state: states.get(user.id),
@@ -155,7 +159,7 @@ async function Feed({ eventId, endsAt, base, meId, tab, admin, filters, index }:
       card: cardOf(user, {
         hereNow: isHere(checkedInAt, leftAt, endsAt),
         project: projectsBy.get(user.id),
-        why: match.why,
+        why: t.all(match.why),
         action: match.action,
         brainMatch: admin ? brain : undefined,
         rankNote: admin ? note : undefined,
@@ -167,7 +171,7 @@ async function Feed({ eventId, endsAt, base, meId, tab, admin, filters, index }:
       card: cardOf(user, {
         hereNow: isHere(checkedInAt, leftAt, endsAt),
         project: projectsBy.get(user.id),
-        why: me ? scorePair(toPerson(me), toPerson(user)).why : undefined,
+        why: me ? t.all(scorePair(toPerson(me), toPerson(user)).why) : undefined,
       }),
       state: states.get(user.id),
     }));
@@ -180,7 +184,7 @@ async function Feed({ eventId, endsAt, base, meId, tab, admin, filters, index }:
 // Same privacy circle as an event page: only people who were checked in at an event I was at.
 // The text shown comes from our own profile data, never from the Brain's summaries (they can mention who met whom).
 export async function AcrossFeed({ meId, base, index = 0 }: { meId: string; base: string; index?: number }) {
-  const [me, rows] = await Promise.all([getUser(meId), coAttendeesAcrossEvents(meId)]);
+  const [t, me, rows] = await Promise.all([getT(), getUser(meId), coAttendeesAcrossEvents(meId)]);
   if (!me) return null;
   if (rows.length === 0) return <DeckEmpty title="No one yet." body="Check in to an event and the people from it show up here." />;
   const picks = await brainPicks(me, rows.map((r) => ({ id: r.user.id, name: r.user.name, githubLogin: r.user.githubLogin })));
@@ -192,7 +196,7 @@ export async function AcrossFeed({ meId, base, index = 0 }: { meId: string; base
   const items: DeckItem[] = known.map(({ user, titles }) => ({
     card: cardOf(user, {
       project: projectsBy.get(user.id),
-      why: scorePair(toPerson(me), toPerson(user)).why,
+      why: t.all(scorePair(toPerson(me), toPerson(user)).why),
       brainMatch: picks.get(user.id)!.similarity,
       note: `Also at ${titles.join(", ")}`,
     }),

@@ -1,5 +1,7 @@
 import Image from "next/image";
 import { Icon } from "@/components/ui";
+import { T } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 import { SPECIAL_BADGES, specialSrc, type BadgeFacts } from "@/lib/special-badges";
 
 // The special badges. Your own shelf also shows the locked ones and how to earn them;
@@ -14,10 +16,10 @@ export function SpecialBadges({ facts, own = false }: { facts: BadgeFacts; own?:
           <Image src={specialSrc(b.key)} alt="" width={120} height={100} unoptimized className={`h-auto w-full max-w-[120px] ${got ? "" : "opacity-35 grayscale"}`} />
           <p className="mt-2 flex items-center gap-1 text-[14px] font-semibold">
             {!got && <Icon name="lock" size={13} />}
-            {b.name}
-            {!got && <span className="sr-only">(locked)</span>}
+            <T>{b.name}</T>
+            {!got && <span className="sr-only"><T>(locked)</T></span>}
           </p>
-          <p className="mt-0.5 text-[12px] leading-[16px] text-muted">{got ? (own ? b.story : "Earned") : b.how}</p>
+          <p className="mt-0.5 text-[12px] leading-[16px] text-muted"><T>{got ? (own ? b.story : msg("Earned")) : b.how}</T></p>
         </li>
       ))}
     </ul>

@@ -6,6 +6,8 @@ import { useId, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { sendIntroFromSheet } from "@/app/inbox/actions";
 import { Avatar } from "@/components/Avatar";
 import { Icon, btnPrimary, firstName } from "@/components/ui";
+import { T, useT } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 import { INTRO_MAX } from "@/lib/intro-draft";
 import { SheetMotion } from "@/lib/sheet-motion";
 
@@ -46,6 +48,7 @@ export function ConnectSheet({ toUserId, name, photoAt, draft, back }: Props) {
   const hasEntry = useRef(false);
   const grab = useRef<{ y: number; lastY: number; lastT: number; speed: number } | null>(null);
 
+  const t = useT();
   const them = firstName(name);
 
   function show(e: React.MouseEvent) {
@@ -201,7 +204,7 @@ export function ConnectSheet({ toUserId, name, photoAt, draft, back }: Props) {
         aria-haspopup="dialog"
         onClick={show}
       >
-        <Icon name="plus" size={20} /> Let’s connect
+        <Icon name="plus" size={20} /> <T>Let’s connect</T>
       </Link>
 
       {open && (
@@ -241,13 +244,13 @@ export function ConnectSheet({ toUserId, name, photoAt, draft, back }: Props) {
                   </div>
                   <div className="min-w-0 flex-1">
                     <h2 id={titleId} ref={heading} tabIndex={-1} className="break-words text-[19px] font-semibold leading-[24px] tracking-[-0.3px] outline-none">
-                      Say hello to {them}.
+                      <T values={{ name: them }}>{"Say hello to {name}."}</T>
                     </h2>
                     <p id={leadId} className="mt-0.5 text-balance text-[13px] leading-[18px] text-muted">
-                      Start with something you have in common.
+                      <T>Start with something you have in common.</T>
                     </p>
                   </div>
-                  <button type="button" onClick={dismiss} aria-label="Close" className="-mr-2 flex size-11 shrink-0 items-center justify-center self-start rounded-[12px] text-muted hover:bg-soft">
+                  <button type="button" onClick={dismiss} aria-label={t("Close")} className="-mr-2 flex size-11 shrink-0 items-center justify-center self-start rounded-[12px] text-muted hover:bg-soft">
                     <Icon name="x" size={20} />
                   </button>
                 </div>
@@ -257,7 +260,7 @@ export function ConnectSheet({ toUserId, name, photoAt, draft, back }: Props) {
                 <textarea
                   ref={field}
                   name="message"
-                  aria-label="Your introduction"
+                  aria-label={t("Your introduction")}
                   maxLength={INTRO_MAX}
                   rows={4}
                   value={text}
@@ -266,13 +269,17 @@ export function ConnectSheet({ toUserId, name, photoAt, draft, back }: Props) {
                   className="block w-full resize-none rounded-[16px] border border-line bg-soft p-4 text-[16px] leading-[22px] text-ink focus-visible:outline-offset-[-2px]"
                 />
                 <p className="mt-2 flex justify-between gap-3 text-[11px] leading-[16px] text-muted">
-                  <span>Your contacts stay hidden until they accept.</span>
+                  <span><T>Your contacts stay hidden until they accept.</T></span>
                   <span className="shrink-0 tabular-nums">
                     {text.length} / {INTRO_MAX}
                   </span>
                 </p>
                 <p role="alert" className="text-[13px] font-medium leading-[19px] text-ink">
-                  {failed && <span className="mt-3 block rounded-[12px] bg-gold px-3.5 py-2.5">{failed === "words" ? "Not sent: your note contains words that are not allowed here." : "That didn’t send. Your note is still here, so try again."}</span>}
+                  {failed && (
+                    <span className="mt-3 block rounded-[12px] bg-gold px-3.5 py-2.5">
+                      <T>{failed === "words" ? msg("Not sent: your note contains words that are not allowed here.") : msg("That didn’t send. Your note is still here, so try again.")}</T>
+                    </span>
+                  )}
                 </p>
               </div>
             </div>
@@ -282,10 +289,10 @@ export function ConnectSheet({ toUserId, name, photoAt, draft, back }: Props) {
               <button ref={button} type="submit" aria-disabled={sending} className="relative grid min-h-[52px] w-full place-items-center rounded-[14px] text-[15px] font-semibold text-[#202127] hover:brightness-[.97]">
                 <span ref={buttonFill} aria-hidden className="absolute inset-0 rounded-[14px] bg-yellow" />
                 <span ref={labelBefore} aria-hidden className="relative col-start-1 row-start-1 flex items-center gap-2 whitespace-nowrap">
-                  <Icon name="plus" size={20} /> Let’s connect
+                  <Icon name="plus" size={20} /> <T>Let’s connect</T>
                 </span>
                 <span ref={labelAfter} className="relative col-start-1 row-start-1 whitespace-nowrap">
-                  {sending ? "Sending…" : "Send introduction"}
+                  <T>{sending ? msg("Sending…") : msg("Send introduction")}</T>
                 </span>
               </button>
             </div>

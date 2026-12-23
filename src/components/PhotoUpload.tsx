@@ -2,11 +2,13 @@
 
 import { useRef, useState, useTransition } from "react";
 import { removePhoto, savePhoto } from "@/app/profile/actions";
+import { T, useT } from "@/i18n/client";
 
 const SIDE = 320;
 
 // Picks a picture, crops it to a centred square and shrinks it on the phone, then uploads only the small result.
 export function PhotoUpload({ userId, name, photoAt }: { userId: string; name: string; photoAt: number | null }) {
+  const t = useT();
   const [pending, start] = useTransition();
   const [src, setSrc] = useState<string | null>(photoAt ? `/api/avatar/${userId}?v=${photoAt}` : null);
   const [error, setError] = useState<string | null>(null);
@@ -27,10 +29,10 @@ export function PhotoUpload({ userId, name, photoAt }: { userId: string; name: s
       start(async () => {
         const r = await savePhoto(dataUrl);
         if (r.ok) setSrc(dataUrl);
-        else setError("Could not save the picture. Try another one.");
+        else setError(t("Could not save the picture. Try another one."));
       });
     } catch {
-      setError("Could not read that picture. Try a JPEG or PNG.");
+      setError(t("Could not read that picture. Try a JPEG or PNG."));
     }
   }
 
@@ -38,7 +40,7 @@ export function PhotoUpload({ userId, name, photoAt }: { userId: string; name: s
     <div className="flex items-center gap-4">
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt="Your picture" className="size-20 shrink-0 rounded-full object-cover" />
+        <img src={src} alt={t("Your picture")} className="size-20 shrink-0 rounded-full object-cover" />
       ) : (
         <div className="flex size-20 shrink-0 items-center justify-center rounded-full bg-lilac text-3xl font-semibold text-purple">
           {name.charAt(0).toUpperCase()}
@@ -52,7 +54,7 @@ export function PhotoUpload({ userId, name, photoAt }: { userId: string; name: s
           onClick={() => input.current?.click()}
           className="min-h-11 rounded-[14px] bg-yellow px-4 text-sm font-semibold text-[#202127]"
         >
-          {pending ? "Saving…" : src ? "Change picture" : "Add a picture"}
+          {pending ? t("Saving…") : src ? t("Change picture") : t("Add a picture")}
         </button>
         {src && (
           <button
@@ -61,7 +63,7 @@ export function PhotoUpload({ userId, name, photoAt }: { userId: string; name: s
             onClick={() => start(async () => { await removePhoto(); setSrc(null); })}
             className="min-h-11 rounded-[14px] border border-line bg-card px-4 text-sm font-medium"
           >
-            Remove
+            <T>Remove</T>
           </button>
         )}
         {error && <p className="text-xs text-red-600">{error}</p>}

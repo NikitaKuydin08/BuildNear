@@ -4,6 +4,8 @@ import { cardOf } from "@/components/PeopleFeed";
 import { DeckEmpty, PersonDeck, parseIndex } from "@/components/PersonDeck";
 import { TopBar } from "@/components/TopBar";
 import { Eyebrow, Lead, Screen, Title } from "@/components/ui";
+import { T } from "@/i18n/client";
+import { getT } from "@/i18n/server";
 import { scorePair, type MeetPreference, type Person, type WorkStatus } from "@/lib/match";
 import { distanceLabel, isFresh, LOCATION_TTL_MS } from "@/lib/presence";
 import { featuredFor, getUser, introStatesFor, nearbyPeople } from "@/lib/queries";
@@ -19,7 +21,7 @@ const toPerson = (u: { stack: string[]; topics: string[]; tags: string[]; meetPr
 async function NearbyView({ searchParams }: { searchParams: PageProps<"/nearby">["searchParams"] }) {
   const sp = await searchParams;
   const meId = await requireUserId("/nearby");
-  const me = await getUser(meId);
+  const [t, me] = await Promise.all([getT(), getUser(meId)]);
   if (!me) return null;
 
   const sharing = me.shareLocation && isFresh(me.locationAt);
@@ -41,14 +43,14 @@ async function NearbyView({ searchParams }: { searchParams: PageProps<"/nearby">
       {sharing && (
         <div className="mt-6">
           {ranked.length === 0 ? (
-            <DeckEmpty title="No one nearby yet." body="Nobody else is sharing their area right now. Check back later." />
+            <DeckEmpty title={t("No one nearby yet.")} body={t("Nobody else is sharing their area right now. Check back later.")} />
           ) : (
             <PersonDeck
               base="/nearby"
               index={parseIndex(sp.i)}
               myStack={me.stack[0]}
               items={ranked.map(({ user, km, match }) => ({
-                card: cardOf(user, { hereNow: true, distance: distanceLabel(km), project: projectsBy.get(user.id), why: match.why, action: match.action }),
+                card: cardOf(user, { hereNow: true, distance: t.all([distanceLabel(km)]), project: projectsBy.get(user.id), why: t.all(match.why), action: match.action }),
                 state: states.get(user.id),
               }))}
             />
@@ -64,14 +66,12 @@ export default function NearbyPage(props: PageProps<"/nearby">) {
     <>
       <TopBar />
       <Screen>
-        <Eyebrow className="mt-2">No event needed</Eyebrow>
+        <Eyebrow className="mt-2"><T>No event needed</T></Eyebrow>
         <Title size={32} className="mt-3">
-          Builders
-          <br />
-          near you.
+          <T>{"Builders\nnear you."}</T>
         </Title>
-        <Lead className="mt-3">For cafés, co-working spaces and libraries.</Lead>
-        <Suspense fallback={<p className="mt-6 text-muted">Loading…</p>}>
+        <Lead className="mt-3"><T>For cafés, co-working spaces and libraries.</T></Lead>
+        <Suspense fallback={<p className="mt-6 text-muted"><T>Loading…</T></p>}>
           <NearbyView searchParams={props.searchParams} />
         </Suspense>
       </Screen>
