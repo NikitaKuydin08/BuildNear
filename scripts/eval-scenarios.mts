@@ -23,7 +23,7 @@ const person = (u: typeof users.$inferSelect) => ({
 });
 
 const all = await db.select().from(users);
-const demo = all.filter((u) => u.githubId.startsWith("demo-"));
+const demo = all.filter((u) => u.githubId?.startsWith("demo-"));
 if (demo.length === 0) throw new Error("No demo users. Run npm run db:seed first.");
 await db.delete(rankingLogs).where(inArray(rankingLogs.userId, demo.map((u) => u.id)));
 

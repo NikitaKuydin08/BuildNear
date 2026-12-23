@@ -2,9 +2,10 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
-import { auth, signIn } from "@/auth";
+import { auth, googleEnabled, signIn } from "@/auth";
+import { GoogleLogo } from "@/components/GoogleLogo";
 import { TopBar } from "@/components/TopBar";
-import { Eyebrow, Icon, Lead, Poster, Screen, Title, btnPrimary } from "@/components/ui";
+import { Eyebrow, Icon, Lead, Poster, Screen, Title, btnPrimary, btnSecondary } from "@/components/ui";
 import { eventCounts, getEventBySlug } from "@/lib/queries";
 import { safePath } from "@/lib/session";
 
@@ -60,7 +61,22 @@ async function Arrival({ next }: { next: Promise<string | string[] | undefined> 
           Continue with GitHub
         </button>
       </form>
-      <p className="mt-4 text-center text-[12px] text-muted">No download. No wallet needed.</p>
+      {googleEnabled && (
+        <form
+          className="mt-3"
+          action={async () => {
+            "use server";
+            // At the venue the check-in screen asks for the basics itself (the QR is short-lived). Everyone else gets the setup screen.
+            await signIn("google", { redirectTo: slug ? target : `/profile/setup?next=${encodeURIComponent(target)}` });
+          }}
+        >
+          <button className={btnSecondary} type="submit">
+            <GoogleLogo /> Continue with Google
+          </button>
+          <p className="mt-2 text-center text-[12px] text-muted">No GitHub? Use Google and write your profile yourself.</p>
+        </form>
+      )}
+      <p className="mt-4 text-center text-[12px] text-muted">No download needed.</p>
       <p className="mt-3 text-center text-[11px] leading-[16px] text-muted">
         By signing in you agree to the <Link href="/privacy" className="underline">privacy notice</Link>: what we collect, why, and how to delete it.
       </p>

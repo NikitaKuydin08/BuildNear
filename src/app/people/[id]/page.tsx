@@ -5,12 +5,14 @@ import { Avatar } from "@/components/Avatar";
 import { BadgeShelf } from "@/components/BadgeShelf";
 import { IntroControl } from "@/components/IntroControl";
 import { MEET_BAND } from "@/components/PersonCard";
+import { SpecialBadges } from "@/components/SpecialBadges";
 import { BackBar, Chips, Icon, SectionLabel, Screen, btnSecondary, firstName } from "@/components/ui";
 import { FIELDS } from "@/lib/fields";
 import { introDraft } from "@/lib/intro-draft";
 import type { MeetPreference } from "@/lib/match";
-import { canConnect, fieldProgress, getUser, introStatesFor, listProjects } from "@/lib/queries";
+import { badgeFacts, canConnect, fieldProgress, getUser, introStatesFor, listProjects } from "@/lib/queries";
 import { requireUserId } from "@/lib/session";
+import { SPECIAL_BADGES } from "@/lib/special-badges";
 
 const WORK: Record<string, string> = { employed: "Employed", looking: "Looking for a job", hiring: "Hiring" };
 
@@ -22,7 +24,13 @@ async function Profile({ params }: { params: PageProps<"/people/[id]">["params"]
   const meId = await requireUserId(`/people/${id}`);
   const isMe = meId === id;
 
-  const [person, projects, progress, me] = await Promise.all([getUser(id), listProjects(id), fieldProgress(id), getUser(meId)]);
+  const [person, projects, progress, facts, me] = await Promise.all([
+    getUser(id),
+    listProjects(id),
+    fieldProgress(id),
+    badgeFacts(id),
+    getUser(meId),
+  ]);
   if (!person) notFound();
 
   const states = isMe ? new Map() : await introStatesFor(meId, [id]);
@@ -30,6 +38,7 @@ async function Profile({ params }: { params: PageProps<"/people/[id]">["params"]
   if (!isMe && !(await canConnect(meId, id)).allowed && !states.get(id)) notFound();
 
   const proudest = projects.find((p) => p.featured);
+  const hasBadges = progress.length > 0 || SPECIAL_BADGES.some((b) => !b.ownerOnly && b.earned(facts));
   const others = projects.filter((p) => !p.featured);
   const curious = [...person.topics.map((t) => FIELDS.find((f) => f.key === t)?.label ?? t), ...person.tags];
 
@@ -45,7 +54,7 @@ async function Profile({ params }: { params: PageProps<"/people/[id]">["params"]
           {person.workStatus && <p className="mt-1 text-[13px] text-muted">{WORK[person.workStatus]}</p>}
           {person.stack.length > 0 && (
             <>
-              <SectionLabel className="mt-5">Builds with · From GitHub</SectionLabel>
+              <SectionLabel className="mt-5">Builds with{person.githubLogin ? " · From GitHub" : ""}</SectionLabel>
               <div className="mt-2.5"><Chips items={person.stack} max={12} /></div>
             </>
           )}
@@ -91,10 +100,13 @@ async function Profile({ params }: { params: PageProps<"/people/[id]">["params"]
         </section>
       )}
 
-      {progress.length > 0 && (
+      {hasBadges && (
         <section className="mt-6">
           <SectionLabel>Badges</SectionLabel>
-          <div className="mt-3"><BadgeShelf rows={progress} /></div>
+          <div className="mt-3 flex flex-col gap-3">
+            <BadgeShelf rows={progress} />
+            <SpecialBadges facts={facts} />
+          </div>
         </section>
       )}
 

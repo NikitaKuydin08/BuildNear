@@ -2,10 +2,10 @@
   <title id="badge-title">Web3 · Researcher</title>
   <style>
     svg {
-      --enamel-light: #ad6c30;
-      --enamel-shade: #65320f;
-      --symbol-light: #ffe0aa;
-      --symbol-shade: #c68646;
+      --enamel-light: #eeb21a;
+      --enamel-shade: #a56a00;
+      --symbol-light: #fffbe6;
+      --symbol-shade: #ffdf80;
       --champagne-light: #fff0d5;
       --champagne-mid: #d5a879;
       --champagne-edge: #a77b57;

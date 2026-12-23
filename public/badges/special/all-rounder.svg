@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 150" role="img" aria-labelledby="badge-title">
+  <title id="badge-title">All-rounder</title>
+  <style>
+    svg {
+      --enamel-light: #46397f;
+      --enamel-shade: #1d1740;
+      --symbol-light: #fff6df;
+      --symbol-shade: #f1c56d;
+      --champagne-light: #fff0d5;
+      --champagne-mid: #d5a879;
+      --champagne-edge: #a77b57;
+    }
+  </style>
+  <defs>
+    <linearGradient id="metal" x2=".22" y2="1">
+      <stop stop-color="var(--champagne-light)"/>
+      <stop offset=".32" stop-color="var(--champagne-mid)"/>
+      <stop offset=".65" stop-color="var(--champagne-light)"/>
+      <stop offset="1" stop-color="var(--champagne-edge)"/>
+    </linearGradient>
+    <linearGradient id="enamel" x2=".35" y2="1">
+      <stop stop-color="var(--enamel-light)"/>
+      <stop offset="1" stop-color="var(--enamel-shade)"/>
+    </linearGradient>
+    <linearGradient id="symbol" x2=".3" y2="1">
+      <stop stop-color="var(--symbol-light)"/>
+      <stop offset="1" stop-color="var(--symbol-shade)"/>
+    </linearGradient>
+  </defs>
+  <g id="ribbon" stroke-linejoin="round">
+    <path d="M62 104 48 143l16-4 9 9 15-38Z" fill="#7755dc" stroke="#4c33a3" stroke-width="1.5"/>
+    <path d="m118 104 14 39-16-4-9 9-15-38Z" fill="#6544c8" stroke="#4c33a3" stroke-width="1.5"/>
+  </g>
+  <g id="medal">
+    <circle cx="90" cy="73" r="56" fill="#513427"/>
+    <circle cx="90" cy="70" r="56" fill="url(#metal)" stroke="var(--champagne-edge)"/>
+    <circle cx="90" cy="70" r="52" fill="none" stroke="var(--champagne-light)"/>
+    <circle cx="90" cy="70" r="49" fill="url(#enamel)" stroke="var(--enamel-shade)" stroke-width="1.5"/>
+  </g>
+  <g id="symbol-art">
+    <path d="M90 63C81 55 82 44 90 39c8 5 9 16 0 24Z" transform="rotate(0.0 90 69)" fill="#f2b705" stroke="var(--champagne-light)" stroke-width="1.2"/>
+    <path d="M90 63C81 55 82 44 90 39c8 5 9 16 0 24Z" transform="rotate(51.43 90 69)" fill="#f2761b" stroke="var(--champagne-light)" stroke-width="1.2"/>
+    <path d="M90 63C81 55 82 44 90 39c8 5 9 16 0 24Z" transform="rotate(102.86 90 69)" fill="#e0607e" stroke="var(--champagne-light)" stroke-width="1.2"/>
+    <path d="M90 63C81 55 82 44 90 39c8 5 9 16 0 24Z" transform="rotate(154.29 90 69)" fill="#8e5cf0" stroke="var(--champagne-light)" stroke-width="1.2"/>
+    <path d="M90 63C81 55 82 44 90 39c8 5 9 16 0 24Z" transform="rotate(205.71 90 69)" fill="#2f8cf0" stroke="var(--champagne-light)" stroke-width="1.2"/>
+    <path d="M90 63C81 55 82 44 90 39c8 5 9 16 0 24Z" transform="rotate(257.14 90 69)" fill="#2aa39a" stroke="var(--champagne-light)" stroke-width="1.2"/>
+    <path d="M90 63C81 55 82 44 90 39c8 5 9 16 0 24Z" transform="rotate(308.57 90 69)" fill="#3daa4f" stroke="var(--champagne-light)" stroke-width="1.2"/>
+    <circle cx="90" cy="69" r="6.5" fill="url(#symbol)"/>
+  </g>
+</svg>

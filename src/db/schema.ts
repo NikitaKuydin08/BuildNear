@@ -4,8 +4,11 @@ import { sql } from "drizzle-orm";
 // Structured data lives here. The Living Brain stores judgments and reasons, not these rows.
 export const users = pgTable("users", {
   id: uuid("id").defaultRandom().primaryKey(),
-  githubId: text("github_id").notNull().unique(),
-  githubLogin: text("github_login").notNull(),
+  // How the person signs in: one column per provider (a new provider = one more nullable column), exactly one of them set. githubLogin comes with githubId.
+  githubId: text("github_id").unique(),
+  githubLogin: text("github_login"),
+  // Google's "sub" claim: stable for life, unlike an email address. The email itself is not requested or stored.
+  googleId: text("google_id").unique(),
   name: text("name").notNull(),
   avatarUrl: text("avatar_url"),
   stack: text("stack").array().notNull().default(sql`'{}'::text[]`),
@@ -15,7 +18,7 @@ export const users = pgTable("users", {
   meetPreference: text("meet_preference").notNull().default("open"),
   // 'employed' | 'looking' | 'hiring' | null (optional, opt-in)
   workStatus: text("work_status"),
-  // Optional: where the attendance badge is minted. Never shown to other users.
+  // No longer used: badges used to be minted to this address. Kept so existing data is not dropped by db:push. Never shown to other users.
   walletAddress: text("wallet_address"),
   // Contacts the user chooses to share. Revealed only to someone whose intro request is accepted.
   telegram: text("telegram"),
@@ -81,7 +84,8 @@ export const introRequests = pgTable(
   (t) => [unique("intro_pair").on(t.fromUserId, t.toUserId)],
 );
 
-// A minted attendance badge (ERC-721, non-transferable) on BSC testnet.
+// No longer used: records of the old blockchain badges. Today's badges are worked out from attendances (see lib/badge-levels.ts
+// and lib/special-badges.ts). Kept so existing rows are not dropped by db:push, and so "Download my data" stays complete.
 export const badges = pgTable(
   "badges",
   {
