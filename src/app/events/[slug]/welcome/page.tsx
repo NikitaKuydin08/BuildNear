@@ -2,15 +2,23 @@ import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { AutoRefresh } from "@/components/AutoRefresh";
+import { Topic } from "@/components/PersonCard";
+import { RoomMoment } from "@/components/RoomMoment";
+import { Settle } from "@/components/Settle";
 import { TopBar } from "@/components/TopBar";
-import { Eyebrow, IconBubble, Lead, Screen, Title, btnPrimary, btnSecondary } from "@/components/ui";
+import { Chips, Eyebrow, Lead, Screen, Title, btnPrimary, btnSecondary } from "@/components/ui";
 import { T } from "@/i18n/client";
 import { msg } from "@/i18n/msg";
+import { getT } from "@/i18n/server";
 import { BADGE_FIELDS, BADGE_LEVELS, badgeSrc, levelIndex } from "@/lib/badge-levels";
-import { eventCounts, fieldProgress, getAttendance, getEventBySlug } from "@/lib/queries";
+import { toPerson } from "@/lib/match";
+import { isHere } from "@/lib/presence";
+import { fieldProgress, getAttendance, getEventBySlug, getUser, listAttendees } from "@/lib/queries";
+import { readRoom } from "@/lib/room";
 import { requireUserId } from "@/lib/session";
 
-// Figma 04 · Checked in. Shown right after a successful check-in.
+// Shown right after a successful check-in: who in the room matches you (replaces Figma 04 · Checked in).
 async function Welcome({ params }: { params: PageProps<"/events/[slug]/welcome">["params"] }) {
   const { slug } = await params;
   const meId = await requireUserId(`/events/${slug}/welcome`);
@@ -19,8 +27,13 @@ async function Welcome({ params }: { params: PageProps<"/events/[slug]/welcome">
   const attendance = await getAttendance(meId, event.id);
   if (!attendance?.checkedInAt) redirect(`/events/${slug}`);
 
-  const [counts, progress] = await Promise.all([eventCounts(event.id), fieldProgress(meId)]);
-  const others = Math.max(0, counts.here - 1);
+  const [t, me, attendees, progress] = await Promise.all([getT(), getUser(meId), listAttendees(event.id, meId), fieldProgress(meId)]);
+  if (!me) notFound();
+  const here = attendees.filter((a) => isHere(a.checkedInAt, a.leftAt, event.endsAt));
+  const room = readRoom(toPerson(me), here.map(({ user }) => ({ ...toPerson(user), id: user.id, name: user.name, photoAt: user.photoAt })));
+  const found = room.matches.length;
+  // Matching starts from interests, so without any there is nothing to find yet.
+  const blank = me.topics.length + me.tags.length === 0;
 
   // The field badge this check-in counts toward (only events with a field have one).
   const field = BADGE_FIELDS.find((f) => f.key === event.field);
@@ -31,17 +44,39 @@ async function Welcome({ params }: { params: PageProps<"/events/[slug]/welcome">
   return (
     <Screen>
       <Eyebrow className="mt-4"><T>Step 2 of 2 · You’re in</T></Eyebrow>
-      <div className="mt-10 self-center">
-        <IconBubble name="check" />
-      </div>
-      <Title size={30} className="mt-9">
-        <T>{others > 0 ? msg("Someone interesting\nis already here.") : msg("You’re the first\none here.")}</T>
-      </Title>
-      <Lead className="mt-4 text-[16px] leading-[24px]">
-        <T values={{ event: event.title }}>{"You’re visible at {event}."}</T>
-        <br />
-        <T>{others > 0 ? msg("Find a shared interest and say hello.") : msg("People show up here as they check in.")}</T>
-      </Lead>
+      <Settle className="mt-2 flex flex-col">
+        <RoomMoment me={me} matches={room.matches} others={room.others} />
+        <div aria-live="polite">
+          {/* A new key when the first match walks in while you watch, so the text comes in again with them. */}
+          <div key={found > 0 ? "found" : "early"} className="room-text mt-5" style={{ "--delay": found > 0 ? "650ms" : "300ms" } as React.CSSProperties}>
+            <Title size={30} className="whitespace-pre-line">
+              {found > 0
+                ? t.n(found, "{n} person here\nmatches you.", "{n} people here\nmatch you.")
+                : here.length > 0
+                  ? t.n(here.length, "{n} person is\nalready here.", "{n} people are\nalready here.")
+                  : t("You’re the first\none here.")}
+            </Title>
+            {room.shared.length > 0 && (
+              <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+                <span className="text-[12px] text-muted"><T>In common</T></span>
+                <Chips items={room.shared.map((s) => <Topic key={s} id={s} />)} tone="lilac" max={3} />
+              </div>
+            )}
+            <Lead className="mt-4 text-[16px] leading-[24px]">
+              <T values={{ event: event.title }}>{"You’re visible at {event}."}</T>
+              <br />
+              <T>
+                {found > 0
+                  ? msg("Say hello whenever you feel ready.")
+                  : blank
+                    ? msg("Add what you’re into, so we can find your people.")
+                    : msg("Get comfortable. This screen tells you when someone who matches you walks in.")}
+              </T>
+            </Lead>
+          </div>
+        </div>
+      </Settle>
+      {found === 0 && <AutoRefresh seconds={10} />}
 
       {field && level && (
         <Link href="/badges" className="mt-9 flex items-center gap-4 rounded-[20px] bg-card p-5">
@@ -59,6 +94,11 @@ async function Welcome({ params }: { params: PageProps<"/events/[slug]/welcome">
         <Link href={`/people?event=${slug}`} className={btnPrimary}>
           <T>Meet the builders</T>
         </Link>
+        {blank && (
+          <Link href="/profile" className={btnSecondary}>
+            <T>Add my interests</T>
+          </Link>
+        )}
         {field && level && (
           <Link href="/badges" className={btnSecondary}>
             {count === 1 ? "View my first badge" : "View my badges"}

@@ -8,7 +8,7 @@ import { getT } from "@/i18n/server";
 import { brainEnabled, brainPicks } from "@/lib/brain";
 import { FIELDS } from "@/lib/fields";
 import { hasFilters, matchesFilters, NO_FILTERS, withFilters, type FeedFilters as Filters } from "@/lib/feed-filters";
-import { scorePair, type MeetPreference, type Person, type WorkStatus } from "@/lib/match";
+import { scorePair, toPerson, type MeetPreference } from "@/lib/match";
 import { isHere } from "@/lib/presence";
 import { rerankWithBrain } from "@/lib/rerank";
 import { coAttendeesAcrossEvents, featuredFor, getUser, introStatesFor, listAttendees, type FeaturedProject } from "@/lib/queries";
@@ -20,16 +20,6 @@ export type Tab = "everyone" | "for-you" | "brain" | "across";
 export function tabHref(base: string, tab: Tab) {
   if (tab === "for-you") return base;
   return `${base}${base.includes("?") ? "&" : "?"}tab=${tab}`;
-}
-
-function toPerson(u: { stack: string[]; topics: string[]; tags: string[]; meetPreference: string; workStatus: string | null }): Person {
-  return {
-    stack: u.stack,
-    topics: u.topics,
-    tags: u.tags,
-    meetPreference: u.meetPreference as MeetPreference,
-    workStatus: u.workStatus as WorkStatus,
-  };
 }
 
 type UserRow = {

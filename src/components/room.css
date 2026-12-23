@@ -1,0 +1,151 @@
+/* The moment after check-in (RoomMoment.tsx). These styles are the finished picture; the animations only lead up to it,
+   so with reduced motion everything is simply in place. */
+.room-you,
+.room-face,
+.room-dot,
+.room-wave {
+  position: absolute;
+  translate: -50% -50%;
+}
+.room-you,
+.room-wave {
+  left: 50%;
+  top: 50%;
+}
+.room-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--purple);
+  opacity: 0.28;
+}
+.room-line {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  transform-origin: 0 50%;
+  background: var(--purple);
+  opacity: 0.35;
+}
+/* You wear yellow, the people who match you purple. The gap keeps the line and the wave off the picture. */
+.room-you::before,
+.room-face::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2.5px solid var(--purple);
+}
+.room-you::before {
+  border-color: var(--yellow);
+}
+.room-you,
+.room-face {
+  isolation: isolate;
+}
+.room-wave {
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  border: 2px solid var(--purple);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .room-you,
+  .room-face,
+  .room-dot,
+  .room-line,
+  .room-wave,
+  .room-text {
+    /* A critically damped spring, 1 - (1 + x)e^-x: a quick start and a soft landing that never overshoots. */
+    --spring: linear(0, 0.144, 0.385, 0.594, 0.745, 0.845, 0.908, 0.947, 0.969, 0.983, 0.990, 0.995, 1);
+    animation-delay: var(--delay, 0ms);
+    animation-fill-mode: backwards;
+  }
+  .room-you {
+    animation-name: room-open;
+    animation-duration: 450ms;
+    animation-timing-function: var(--spring);
+  }
+  .room-face {
+    animation-name: room-open;
+    animation-duration: 550ms;
+    animation-timing-function: var(--spring);
+  }
+  .room-dot {
+    animation-name: room-notice;
+    animation-duration: 700ms;
+    animation-timing-function: ease-out;
+  }
+  .room-line {
+    animation-name: room-reach;
+    animation-duration: 450ms;
+    animation-timing-function: var(--spring);
+  }
+  .room-wave {
+    animation-name: room-wave;
+    animation-duration: 1100ms;
+    animation-timing-function: cubic-bezier(0.2, 0.5, 0.4, 1);
+    animation-delay: calc(150ms + var(--i) * 180ms);
+  }
+  /* No match yet: a calm wave that keeps listening for a while, then rests. */
+  .room-wave-slow {
+    animation-duration: 3600ms;
+    animation-delay: calc(150ms + var(--i) * 1200ms);
+    animation-iteration-count: 5;
+  }
+  .room-text {
+    animation-name: room-rise;
+    animation-duration: 500ms;
+    animation-timing-function: var(--spring);
+  }
+  [data-settled] {
+    animation: none;
+  }
+}
+
+@keyframes room-open {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes room-notice {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  40% {
+    opacity: 0.8;
+    transform: scale(1.5);
+  }
+}
+@keyframes room-reach {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes room-wave {
+  0% {
+    opacity: 0;
+    transform: scale(0.28);
+  }
+  20% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+@keyframes room-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}

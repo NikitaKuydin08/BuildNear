@@ -16,6 +16,8 @@
   "Add a picture": "Добавить фото",
   "Add a project ({n}/{max})": "Добавить проект ({n}/{max})",
   "Add another project ({n}/{max})": "Добавить ещё проект ({n}/{max})",
+  "Add my interests": "Добавить интересы",
+  "Add what you’re into, so we can find your people.": "Добавьте свои интересы, чтобы мы нашли близких вам людей.",
   "Added ✓": "Добавлено ✓",
   "Added ✓ as your proudest project": "Добавлено ✓ как главный проект",
   "Another stack": "Другой стек",
@@ -87,7 +89,6 @@
   "Field": "Сфера",
   "Fields you care about": "Сферы, которые вам интересны",
   "Filter people": "Фильтр людей",
-  "Find a shared interest and say hello.": "Найдите общий интерес и поздоровайтесь.",
   "Find builders around you right now": "Найдите разработчиков вокруг вас прямо сейчас",
   "Find your people": "Найдите своих людей",
   "Fintech": "Финтех",
@@ -96,6 +97,7 @@
   "From GitHub": "Из GitHub",
   "Further away": "Дальше",
   "Games": "Игры",
+  "Get comfortable. This screen tells you when someone who matches you walks in.": "Располагайтесь. Этот экран подскажет, когда придёт подходящий вам человек.",
   "GitHub access is missing. Sign out and sign in again, then come back here.": "Нет доступа к GitHub. Выйдите, войдите снова и вернитесь сюда.",
   "GitHub shows \"act on your behalf\" for every app. BuildNear is set up read-only: it reads your public profile (name, picture, public repos) and, only if you choose them, the repos you share. It cannot post, push, star, comment or change anything on your account.": "GitHub показывает «act on your behalf» (действовать от вашего имени) для любого приложения. BuildNear настроен только на чтение: он видит ваш публичный профиль (имя, фото, публичные репозитории) и те репозитории, которыми вы решите поделиться. Он не может публиковать, пушить, ставить звёзды, комментировать или менять что-либо в вашем аккаунте.",
   "Give access to more repositories": "Дать доступ к другим репозиториям",
@@ -115,6 +117,7 @@
   "I want to explore": "Хочу изучить",
   "If you share, other people who share can see you here. We store only your approximate area (about 1 km), only your latest position, and delete it after 4 hours or when you stop. Nobody sees coordinates, only “same area” or an approximate distance.": "Если вы поделитесь, вас увидят здесь другие люди, которые тоже делятся. Мы храним только примерный район (около 1 км) и только последнее место и удаляем его через 4 часа или когда вы остановите показ. Координаты не видит никто, только «тот же район» или примерное расстояние.",
   "Import from GitHub": "Импорт из GitHub",
+  "In common": "Общее",
   "In person": "Лично",
   "Install": "Установить",
   "Intro closed": "Знакомство закрыто",
@@ -194,7 +197,6 @@
   "People": "Люди",
   "People at {event} no longer see you as here now. Existing conversations and your badge are still available.": "Участники {event} больше не видят, что вы сейчас здесь. Ваши чаты и значок сохранились.",
   "People here": "Люди здесь",
-  "People show up here as they check in.": "Люди появляются здесь, когда отмечаются.",
   "Pick a repository to add it as a project. Only its name, description (or the first paragraph of its README) and main language are copied, never its code. A private repository shows no link.": "Выберите репозиторий, чтобы добавить его как проект. Копируются только название, описание (или первый абзац README) и основной язык, но не код. У приватного репозитория ссылка не показывается.",
   "Pick a room.\nFind your people.": "Выберите место.\nНайдите своих людей.",
   "Pick it from my GitHub repositories": "Выбрать из моих репозиториев GitHub",
@@ -225,6 +227,7 @@
   "Saved.": "Сохранено.",
   "Saving…": "Сохраняем…",
   "Say hello\nto {name}.": "Поздоровайтесь:\n{name}",
+  "Say hello whenever you feel ready.": "Поздоровайтесь, когда будете готовы.",
   "Say hi.": "Поздоровайтесь.",
   "Scan QR to check in": "Сканировать QR и отметиться",
   "Scan the QR code at the venue with your phone camera. After you check in, everyone at the event shows up here.": "Отсканируйте QR-код на месте камерой телефона. После отметки здесь появятся все участники.",
@@ -243,7 +246,6 @@
   "Sign out": "Выйти",
   "Skip": "Дальше",
   "Slow down a little. Try again in a minute.": "Чуть помедленнее. Попробуйте через минуту.",
-  "Someone interesting\nis already here.": "Кто-то интересный\nуже здесь.",
   "Something else? (comma separated)": "Что-то ещё? (через запятую)",
   "Stack (comma separated)": "Стек (через запятую)",
   "Staff": "Персонал",
@@ -336,6 +338,18 @@
     "few": "{n} разработчика придут",
     "many": "{n} разработчиков придут",
     "other": "{n} разработчика придут"
+  },
+  "{n} people are\nalready here.": {
+    "one": "{n} человек\nуже здесь.",
+    "few": "{n} человека\nуже здесь.",
+    "many": "{n} человек\nуже здесь.",
+    "other": "{n} человека\nуже здесь."
+  },
+  "{n} people here\nmatch you.": {
+    "one": "{n} человек здесь\nвам подходит.",
+    "few": "{n} человека здесь\nвам подходят.",
+    "many": "{n} человек здесь\nвам подходят.",
+    "other": "{n} человека здесь\nвам подходят."
   },
   "← Back to profile": "← Назад в профиль"
 }
