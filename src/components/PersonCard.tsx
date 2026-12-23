@@ -53,7 +53,7 @@ export function PersonCard(p: PersonCardProps) {
         </div>
       </div>
       <div className="px-5 pb-5">
-        <div className="-mt-6">
+        <div className="-mt-6 w-fit" data-person-picture={p.userId}>
           <Avatar userId={p.userId} name={p.name} photoAt={p.photoAt} size={76} />
         </div>
         <Link href={`/people/${p.userId}`} className="mt-4 block text-[24px] font-semibold leading-[30px] tracking-[-0.4px] text-ink">

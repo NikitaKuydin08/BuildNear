@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { IntroControl } from "@/components/IntroControl";
 import { PersonCard, type PersonCardProps } from "@/components/PersonCard";
-import { Icon, btnPrimary, btnSecondary } from "@/components/ui";
+import { Icon, btnPrimary, btnSecondary, firstName } from "@/components/ui";
+import { introDraft } from "@/lib/intro-draft";
 import type { IntroState } from "@/lib/queries";
 
 export type DeckItem = { card: PersonCardProps; state?: IntroState };
@@ -23,7 +24,8 @@ export function parseIndex(v: string | string[] | undefined) {
 
 // Figma 05/06: one person at a time. "Skip" shows the next person, the round button goes back (no swiping).
 // Server-rendered with plain links, so it works without JavaScript and the position survives a refresh.
-export function PersonDeck({ items, index, base }: { items: DeckItem[]; index: number; base: string }) {
+// `myStack` is your main language, used in the suggested introduction.
+export function PersonDeck({ items, index, base, myStack }: { items: DeckItem[]; index: number; base: string; myStack?: string }) {
   const n = items.length;
   const i = Math.min(index, n - 1);
   const item = items[i];
@@ -42,7 +44,14 @@ export function PersonDeck({ items, index, base }: { items: DeckItem[]; index: n
           {last ? (n > 1 ? "Start over" : "Refresh") : <><Icon name="x" size={18} /> Skip</>}
         </Link>
         <div className="min-w-0 flex-1">
-          <IntroControl toUserId={item.card.userId} back={here} state={item.state} />
+          <IntroControl
+            toUserId={item.card.userId}
+            name={item.card.name}
+            photoAt={item.card.photoAt}
+            draft={introDraft({ them: firstName(item.card.name), myStack, project: item.card.project?.title })}
+            back={here}
+            state={item.state}
+          />
         </div>
       </div>
       <p className="mt-5 text-center text-[12px] text-muted">

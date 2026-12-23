@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { sendIntro } from "@/app/inbox/actions";
+import { ConnectSheet } from "@/components/ConnectSheet";
 import { Icon, btnPrimary } from "@/components/ui";
 import type { IntroState } from "@/lib/queries";
 
 // The "Let's connect" button (Figma 05) in every state of an introduction. Contacts stay hidden until it is accepted.
 // `back` is where the intro screens return to (the feed or the profile the person came from).
-export function IntroControl({ toUserId, back, state }: { toUserId: string; back: string; state?: IntroState }) {
+// `draft` is the suggested first note.
+export function IntroControl({ toUserId, name, photoAt, draft, back, state }: { toUserId: string; name: string; photoAt?: Date | null; draft: string; back: string; state?: IntroState }) {
   if (state?.status === "accepted") {
     return (
       <Link href={`/inbox/${state.id}`} className={btnPrimary}>
@@ -31,9 +33,6 @@ export function IntroControl({ toUserId, back, state }: { toUserId: string; back
       </form>
     );
   }
-  return (
-    <Link href={`/people/${toUserId}/intro?back=${encodeURIComponent(back)}`} className={btnPrimary}>
-      <Icon name="plus" size={20} /> Let’s connect
-    </Link>
-  );
+  // The key gives each person in the deck their own sheet and note.
+  return <ConnectSheet key={toUserId} toUserId={toUserId} name={name} photoAt={photoAt} draft={draft} back={back} />;
 }
