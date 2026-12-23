@@ -9,8 +9,8 @@ import { getEventBySlug } from "@/lib/queries";
 // lets anyone who sees it check in.
 async function QrView({ params }: { params: PageProps<"/events/[slug]/qr">["params"] }) {
   const { slug } = await params;
-  await requireAdmin(`/events/${slug}/qr`);
-  const event = await getEventBySlug(slug);
+  const meId = await requireAdmin(`/events/${slug}/qr`);
+  const event = await getEventBySlug(slug, meId);
   if (!event) notFound();
 
   return (

@@ -6,6 +6,7 @@ import { getDb } from "@/db";
 import { reports, users } from "@/db/schema";
 import { requireAdmin } from "@/lib/organizer";
 import { REPORT_REASONS } from "@/lib/safety";
+import { isReal } from "@/lib/test-world";
 import { closeReport, setSuspended } from "./actions";
 
 const fmt = (d: Date) => d.toLocaleString("en-GB", { timeZone: "Asia/Bangkok", dateStyle: "medium", timeStyle: "short" });
@@ -20,6 +21,8 @@ async function Reports() {
     .from(reports)
     .innerJoin(users, eq(reports.reportedId, users.id))
     .leftJoin(reporter, eq(reports.reporterId, reporter.id))
+    // Reports the app reviewer sends about made-up people need no answer.
+    .where(isReal(users.googleId))
     .orderBy(sql`${reports.resolvedAt} is not null`, desc(reports.createdAt))
     .limit(100);
   const suspended = await db.select({ id: users.id, name: users.name }).from(users).where(isNotNull(users.suspendedAt));

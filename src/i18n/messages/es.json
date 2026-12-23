@@ -543,5 +543,12 @@
     "one": "{n} evento de {field}. Tu historia sigue creciendo.",
     "other": "{n} eventos de {field}. Tu historia sigue creciendo."
   },
-  "← Back to profile": "← Volver al perfil"
+  "← Back to profile": "← Volver al perfil",
+  "App review": "Revisión de la app",
+  "User name": "Nombre de usuario",
+  "Password": "Contraseña",
+  "That user name or password is not right.": "El nombre de usuario o la contraseña no son correctos.",
+  "For the app review team": "Para el equipo de revisión de apps",
+  "This opens a demo account with made-up people and events.": "Abre una cuenta de demostración con personas y eventos inventados.",
+  "Demo account": "Cuenta de demostración"
 }

@@ -27,7 +27,7 @@ async function EventView({ params, searchParams }: { params: Props["params"]; se
   const error = typeof sp.error === "string" ? ERRORS[sp.error] : undefined;
 
   const meId = await requireUserId(`/events/${slug}`);
-  const event = await getEventBySlug(slug);
+  const event = await getEventBySlug(slug, meId);
   if (!event) notFound();
   const [t, attendance, counts] = await Promise.all([getT(), getAttendance(meId, event.id), eventCounts(event.id)]);
   const atVenue = isHere(attendance?.checkedInAt ?? null, attendance?.leftAt ?? null, event.endsAt);

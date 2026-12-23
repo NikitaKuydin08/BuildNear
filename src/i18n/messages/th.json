@@ -530,5 +530,12 @@
   "{n} {field} events. Your story keeps growing.": {
     "other": "งานด้าน {field} {n} งานแล้ว เรื่องราวของคุณยังเติบโตต่อไป"
   },
-  "← Back to profile": "← กลับไปที่โปรไฟล์"
+  "← Back to profile": "← กลับไปที่โปรไฟล์",
+  "App review": "การตรวจสอบแอป",
+  "User name": "ชื่อผู้ใช้",
+  "Password": "รหัสผ่าน",
+  "That user name or password is not right.": "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง",
+  "For the app review team": "สำหรับทีมตรวจสอบแอป",
+  "This opens a demo account with made-up people and events.": "หน้านี้เปิดบัญชีสาธิตที่มีผู้คนและงานสมมติ",
+  "Demo account": "บัญชีสาธิต"
 }

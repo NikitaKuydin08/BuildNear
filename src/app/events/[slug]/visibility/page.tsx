@@ -15,7 +15,7 @@ type Props = PageProps<"/events/[slug]/visibility">;
 async function Visibility({ params }: { params: Props["params"] }) {
   const { slug } = await params;
   const meId = await requireUserId(`/events/${slug}/visibility`);
-  const event = await getEventBySlug(slug);
+  const event = await getEventBySlug(slug, meId);
   if (!event) notFound();
   const att = await getAttendance(meId, event.id);
   const here = isHere(att?.checkedInAt ?? null, att?.leftAt ?? null, event.endsAt);

@@ -24,7 +24,7 @@ async function Filters({ searchParams }: { searchParams: Props["searchParams"] }
   const tab = typeof sp.tab === "string" ? sp.tab : "";
   const meId = await requireUserId("/people");
   const t = await getT();
-  const event = slug ? await getEventBySlug(slug) : null;
+  const event = slug ? await getEventBySlug(slug, meId) : null;
   if (!event) notFound();
   const att = await getAttendance(meId, event.id);
   if (!att?.checkedInAt) notFound();

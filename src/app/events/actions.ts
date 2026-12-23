@@ -20,7 +20,7 @@ export async function checkIn(formData: FormData) {
   const slug = String(formData.get("slug") ?? "");
   const code = String(formData.get("code") ?? "").trim().toLowerCase();
   const token = String(formData.get("token") ?? "").trim();
-  const event = await getEventBySlug(slug);
+  const event = await getEventBySlug(slug, userId);
   if (!event) redirect("/events");
 
   const now = Date.now();
@@ -68,7 +68,7 @@ export async function checkIn(formData: FormData) {
 export async function joinEvent(formData: FormData) {
   const userId = await requireUserId();
   const slug = String(formData.get("slug") ?? "");
-  const event = await getEventBySlug(slug);
+  const event = await getEventBySlug(slug, userId);
   if (!event) redirect("/events");
   // Joining is for events that have not ended yet.
   if (Date.now() > event.endsAt.getTime()) redirect(`/events/${slug}?error=window`);
@@ -82,7 +82,7 @@ export async function joinEvent(formData: FormData) {
 export async function leaveEvent(formData: FormData) {
   const userId = await requireUserId();
   const slug = String(formData.get("slug") ?? "");
-  const event = await getEventBySlug(slug);
+  const event = await getEventBySlug(slug, userId);
   if (!event) redirect("/events");
   await getDb()
     .update(attendances)

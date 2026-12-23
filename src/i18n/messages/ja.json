@@ -530,5 +530,12 @@
   "{n} {field} events. Your story keeps growing.": {
     "other": "{field}分野のイベントに{n}回参加。物語は続いています。"
   },
-  "← Back to profile": "← プロフィールに戻る"
+  "← Back to profile": "← プロフィールに戻る",
+  "App review": "アプリ審査",
+  "User name": "ユーザー名",
+  "Password": "パスワード",
+  "That user name or password is not right.": "ユーザー名またはパスワードが正しくありません。",
+  "For the app review team": "アプリ審査チームの方へ",
+  "This opens a demo account with made-up people and events.": "架空の人とイベントが入ったデモアカウントを開きます。",
+  "Demo account": "デモアカウント"
 }

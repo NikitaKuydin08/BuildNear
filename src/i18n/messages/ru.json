@@ -555,5 +555,12 @@
     "many": "{n} мероприятий по направлению «{field}». Ваша история продолжается.",
     "other": "{n} мероприятия по направлению «{field}». Ваша история продолжается."
   },
-  "← Back to profile": "← Назад в профиль"
+  "← Back to profile": "← Назад в профиль",
+  "App review": "Проверка приложения",
+  "User name": "Имя пользователя",
+  "Password": "Пароль",
+  "That user name or password is not right.": "Неверное имя пользователя или пароль.",
+  "For the app review team": "Для команды проверки приложений",
+  "This opens a demo account with made-up people and events.": "Здесь открывается демо-аккаунт с вымышленными людьми и событиями.",
+  "Demo account": "Демо-аккаунт"
 }

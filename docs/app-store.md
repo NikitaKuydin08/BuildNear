@@ -39,6 +39,7 @@ These are hard or impossible to change later:
 | `APPLE_TEAM_ID` | developer.apple.com, Membership details |
 | `APPLE_KEY_ID`, `APPLE_KEY_P8` | The key from "Sign in with Apple" below. It also sends the notifications |
 | `AUTH_APPLE_ID` | The Services ID from "Sign in with Apple" below |
+| `REVIEW_LOGIN_PASSWORD` | You make it up, at least 16 characters. See "The reviewer's login" below |
 
 ## Sign in with Apple
 
@@ -55,6 +56,18 @@ App Store rule 4.8 asks for it because the app offers GitHub and Google. The own
 Apple refuses `localhost` as a return address, so this can only be tested on the deployed site.
 
 How it works: Apple has no fixed client secret, so `src/lib/apple.ts` signs a new one from the key for every request. Apple answers with a POST from its own site, which is why `src/auth.ts` relaxes three cookies. Deleting an account also tells Apple to end the link.
+
+## The reviewer's login
+
+Apple's reviewer has to see the whole app, but cannot be at an event in Bangkok. So the reviewer gets a user name and a password instead of a GitHub, Google or Apple account.
+
+1. In Vercel, set `REVIEW_LOGIN_PASSWORD` (at least 16 characters, not used anywhere else) and redeploy. A small "App review" link appears at the bottom of the sign-in screen.
+2. In App Store Connect, under App Review Information, tick "Sign-in required": user name `reviewer`, and the same password.
+3. Keep both while the app is in the store, because Apple reviews every update. To switch the login off, delete the variable and redeploy.
+
+What the reviewer gets: already checked in at "Demo: Builders Evening", four made-up people, one open chat, one introduction to answer, and a second event, "Demo: Weekend Hack", to try the check-in with the code `HELLO`.
+
+How it works: every sign-in creates a new small world (`src/lib/review-login.ts`), so blocking everybody or deleting the account never spoils the next visit. Worlds older than 30 days are deleted at the next reviewer sign-in. `src/lib/test-world.ts` keeps them apart: every list of people or events asks for rows of the same world as the viewer, so real people never see the made-up ones, and the reviewer never sees real people. New queries on `users` must use `visibleTo()`, and new queries on `events` must use `sameWorld()`.
 
 ## Upload
 
