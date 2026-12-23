@@ -63,5 +63,7 @@ You can also write your own script in any language. This is the whole contract:
 Two things to know before choosing a model:
 
 - **Licence.** M2M100 is MIT, so an app that earns money may use its output. Meta's newer NLLB-200 is licensed for non-commercial use only.
-- **Quality.** Very short texts ("Go", "Open", "Field") have no context, so models guess wrong most often there. Let someone who speaks the language read the
-  file once. Your corrections are safe: the script never changes an existing translation.
+- **Quality.** A trial run into Vietnamese kept every `{hole}` and most long sentences read well. Very short texts have no context, so the model guesses:
+  "Saved." became "được tiết kiệm" (money that was saved). It also dropped "This cannot be undone." from the delete-account question.
+  Treat the result as a draft and let someone who speaks the language read it before it goes live. Your corrections are safe: the script never changes an
+  existing translation.

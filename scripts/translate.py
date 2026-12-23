@@ -43,7 +43,7 @@ class Model:
         batch = self.tokenizer(texts, return_tensors="pt", padding=True).to(self.device)
         with self.torch.no_grad():
             # Beam search keeps the 5 best unfinished translations at every step instead of only the best one.
-            tokens = self.model.generate(**batch, forced_bos_token_id=self.start, num_beams=5, max_new_tokens=300)
+            tokens = self.model.generate(**batch, forced_bos_token_id=self.start, num_beams=5, max_length=300)
         return self.tokenizer.batch_decode(tokens, skip_special_tokens=True)
 
 
@@ -98,7 +98,14 @@ def translate_language(language: str, model, batch_size: int) -> None:
     if not jobs:
         return
 
+    def save() -> None:
+        # A counted text is only usable with all its forms.
+        whole = {key: done[key] for key in sorted(done) if not isinstance(done[key], dict) or samples.keys() <= done[key].keys()}
+        path.write_text(json.dumps(whole, ensure_ascii=False, indent=2) + "\n", "utf-8")
+
     skipped: set[str] = set()
+    # Sentences of similar length go together: a batch takes as long as its longest sentence.
+    jobs.sort(key=lambda job: len(job[2]))
     for i in range(0, len(jobs), batch_size):
         batch = jobs[i : i + batch_size]
         for (key, form, _, marks), output in zip(batch, model.translate([job[2] for job in batch]), strict=True):
@@ -109,11 +116,9 @@ def translate_language(language: str, model, batch_size: int) -> None:
                 done[key] = text
             else:
                 done.setdefault(key, {})[form] = text
+        save()  # after every batch, so you can stop with Ctrl+C and continue later
         print(f"  {min(i + batch_size, len(jobs))}/{len(jobs)}", flush=True)
 
-    # A counted text is only usable with all its forms.
-    result = {key: done[key] for key in sorted(done) if key not in skipped}
-    path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", "utf-8")
     for key in sorted(skipped):
         print(f"  left in English, please translate by hand: {key!r}")
     name = Locale.parse(language).get_display_name(language)
