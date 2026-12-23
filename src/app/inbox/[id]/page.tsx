@@ -40,7 +40,10 @@ async function Thread({ params, searchParams }: Props) {
     eventTitles(intro.eventId ? [intro.eventId] : []),
   ]);
   const at = intro.eventId ? titles.get(intro.eventId) : null;
-  const links = [{ label: "GitHub", text: `github.com/${other.githubLogin}`, href: `https://github.com/${other.githubLogin}` }, ...contactLinks(other)];
+  const links = [
+    ...(other.githubLogin ? [{ label: "GitHub", text: `github.com/${other.githubLogin}`, href: `https://github.com/${other.githubLogin}` }] : []),
+    ...contactLinks(other),
+  ];
   const lastMine = [...list].reverse().find((m) => m.fromUserId === me)?.id;
 
   // The intro note opens the conversation, as the first message from whoever sent it.
@@ -60,6 +63,7 @@ async function Thread({ params, searchParams }: Props) {
             <Icon name="link" size={18} /> Contacts {firstName(other.name)} shared
           </summary>
           <div className="mt-3 flex flex-col gap-2">
+            {links.length === 0 && <p className="text-[13px] text-muted">No contacts yet. You can ask here in the chat.</p>}
             {links.map((l) => (
               <a key={l.label} href={l.href} target="_blank" rel="noreferrer" className="flex min-h-11 items-center justify-between gap-3 rounded-[12px] bg-card px-4 text-[13px]">
                 <span className="font-semibold">{l.label}</span>

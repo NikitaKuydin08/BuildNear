@@ -9,7 +9,7 @@ const TIMEOUT = { timeoutInSeconds: 8, maxRetries: 0 } as const;
 export type BrainUser = {
   id: string;
   name: string;
-  githubLogin: string;
+  githubLogin: string | null;
   stack: string[];
   topics: string[];
   tags: string[];
@@ -57,10 +57,13 @@ export function stripContacts(text: string) {
     .trim();
 }
 
+// "Name (@login)", or just the name for people who signed in with Google.
+const who = (u: { name: string; githubLogin: string | null }) => (u.githubLogin ? `${u.name} (@${u.githubLogin})` : u.name);
+
 // The note the Brain learns from. The first line carries the name + login so the page can be traced back.
 export function profileNote(u: BrainUser) {
   return [
-    `Builder profile: ${u.name} (@${u.githubLogin})`,
+    `Builder profile: ${who(u)}`,
     `Works with: ${u.stack.join(", ") || "not specified"}`,
     `Interested in: ${u.topics.join(", ") || "not specified"}`,
     u.tags.length ? `Tags: ${stripContacts(u.tags.join(", "))}` : null,
@@ -95,7 +98,7 @@ export async function syncProfile(u: BrainUser) {
 // Memory of a made connection (accepted intros only; declines are never stored). `reason` is the intro message = the stated goal.
 export async function recordConnection(a: BrainUser, b: BrainUser, eventTitle: string | null, requestId: string, reason?: string | null) {
   if (!brainEnabled()) return false;
-  const content = `${a.name} (@${a.githubLogin}) and ${b.name} (@${b.githubLogin}) connected${
+  const content = `${who(a)} and ${who(b)} connected${
     eventTitle ? ` at ${eventTitle}` : ""
   }. Shared ground: ${a.stack.filter((s) => b.stack.map((x) => x.toLowerCase()).includes(s.toLowerCase())).join(", ") || "different stacks"}.${
     // The sender's stated goal, kept short. Only for accepted intros, so both people have already seen it. Contacts are never included.
@@ -116,7 +119,7 @@ export async function recordConnection(a: BrainUser, b: BrainUser, eventTitle: s
 // Memory of "who was at which event". Only the fact of a venue check-in, never a time, place or position.
 export async function recordCheckIn(u: BrainUser, eventTitle: string, eventId: string) {
   if (!brainEnabled()) return false;
-  const content = `${u.name} (@${u.githubLogin}) checked in at ${eventTitle}.`;
+  const content = `${who(u)} checked in at ${eventTitle}.`;
   try {
     await (await client()).captures.capture(
       { brainId: process.env.LIVING_BRAIN_BRAIN_ID!, body: { kind: "note", bucket: "notes", label: "Event check-in", content, originRef: `checkin:${u.id}:${eventId}` } },
@@ -135,7 +138,7 @@ export type BrainPick = { similarity: number; why: string };
 // or null when the Brain is unavailable (the UI then explains and falls back).
 export async function brainPicks(
   me: BrainUser,
-  candidates: { id: string; name: string; githubLogin: string }[],
+  candidates: { id: string; name: string; githubLogin: string | null }[],
 ): Promise<Map<string, BrainPick> | null> {
   if (!brainEnabled()) return null;
   const query = `Which builders should this person meet? ${profileNote(me)}`;
@@ -150,7 +153,7 @@ export async function brainPicks(
       const hay = `${r.title} ${r.summary} ${r.slug}`.toLowerCase();
       // Whole-word match on the login (so "al" never matches "alice"), or the full name.
       const word = (w: string) => new RegExp(`(^|[^a-z0-9-])${w.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^a-z0-9-])`).test(hay);
-      const hit = candidates.find((c) => word(c.githubLogin) || hay.includes(c.name.toLowerCase()));
+      const hit = candidates.find((c) => (c.githubLogin && word(c.githubLogin)) || hay.includes(c.name.toLowerCase()));
       if (!hit || picks.has(hit.id)) continue;
       // The Brain's summary can mention connections between people, so it is never passed on to the UI.
       picks.set(hit.id, { similarity: r.similarity, why: "" });

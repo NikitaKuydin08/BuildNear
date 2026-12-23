@@ -19,7 +19,7 @@ async function EvaluationView() {
   const candidate = alias(users, "candidate");
 
   // Ranking stats, split into real people and seeded scenarios (demo users, github ids "demo-...").
-  const seededExpr = sql<boolean>`${viewer.githubId} like 'demo-%'`;
+  const seededExpr = sql<boolean>`coalesce(${viewer.githubId} like 'demo-%', false)`;
   const stats = await db
     .select({
       seeded: seededExpr,

@@ -9,20 +9,14 @@ import { getDb } from "@/db";
 import { projects, userPhotos, users } from "@/db/schema";
 import { syncProfile } from "@/lib/brain";
 import { FIELD_KEYS } from "@/lib/fields";
+import { parseList } from "@/lib/parse-list";
 import { cleanEmail, cleanLinkedin, cleanTelegram, cleanWhatsapp } from "@/lib/contacts";
 import { getBrainUser } from "@/lib/queries";
-import { requireUserId } from "@/lib/session";
+import { saveName } from "@/lib/save-name";
+import { requireUserId, safePath } from "@/lib/session";
 
 const MEET = ["in_person", "open", "chat_first"];
 const WORK = ["employed", "looking", "hiring"];
-
-function parseList(value: FormDataEntryValue | null, max = 12): string[] {
-  const items = String(value ?? "")
-    .split(",")
-    .map((x) => x.trim().slice(0, 30))
-    .filter(Boolean);
-  return [...new Set(items)].slice(0, max);
-}
 
 // Empty field = no contact. A filled but invalid field is dropped (the form shows the format it expects).
 function optional(v: FormDataEntryValue | null, clean: (s: string) => string | null) {
@@ -30,8 +24,29 @@ function optional(v: FormDataEntryValue | null, clean: (s: string) => string | n
   return t ? clean(t) : null;
 }
 
+// The short first-time screen (/profile/setup). It touches only the fields it shows, then continues to where the person was going.
+export async function saveSetup(formData: FormData) {
+  const userId = await requireUserId();
+  await saveName(userId, formData.get("name"));
+  await getDb()
+    .update(users)
+    .set({
+      stack: parseList(formData.get("stack")),
+      topics: formData.getAll("field").map(String).filter((k) => FIELD_KEYS.includes(k)),
+      tags: parseList(formData.get("tags")),
+    })
+    .where(eq(users.id, userId));
+  after(async () => {
+    const u = await getBrainUser(userId);
+    if (u) await syncProfile(u);
+  });
+  revalidatePath("/profile");
+  redirect(safePath(formData.get("next")));
+}
+
 export async function saveProfile(formData: FormData) {
   const userId = await requireUserId();
+  await saveName(userId, formData.get("name"));
   const meet = String(formData.get("meetPreference") ?? "open");
   const work = String(formData.get("workStatus") ?? "");
   const db = getDb();
