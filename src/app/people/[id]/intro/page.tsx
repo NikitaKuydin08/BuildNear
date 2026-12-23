@@ -5,6 +5,7 @@ import { Avatar } from "@/components/Avatar";
 import { BackBar, Icon, Lead, SectionLabel, Screen, Title, btnPrimary, firstName } from "@/components/ui";
 import { T } from "@/i18n/client";
 import { getT } from "@/i18n/server";
+import { INTRO_MAX, introDraft } from "@/lib/intro-draft";
 import { canConnect, featuredFor, getUser, introStatesFor } from "@/lib/queries";
 import { requireUserId, safePath } from "@/lib/session";
 
@@ -27,17 +28,7 @@ async function Intro({ params, searchParams }: { params: Props["params"]; search
 
   const project = (await featuredFor([id])).get(id);
   const them = firstName(other.name);
-  const myStack = me.stack[0];
-  // A starting point, not a template to send as is: it uses what the two profiles really say.
-  const draft = [
-    t("Hey {name}!", { name: them }),
-    myStack ? t("I’m building with {stack}.", { stack: myStack }) : "",
-    project ? t("I’d love to hear about {project}.", { project: project.title }) : t("I’d love to hear about your project."),
-    t("Want to compare notes?"),
-  ]
-    .filter(Boolean)
-    .join(" ")
-    .slice(0, 200);
+  const draft = introDraft(t, { them, myStack: me.stack[0], project: project?.title });
 
   return (
     <Screen>
@@ -55,7 +46,7 @@ async function Intro({ params, searchParams }: { params: Props["params"]; search
         <SectionLabel className="mt-9"><T>Your introduction</T></SectionLabel>
         <textarea
           name="message"
-          maxLength={200}
+          maxLength={INTRO_MAX}
           rows={5}
           defaultValue={draft}
           className="mt-3 min-h-[174px] w-full resize-none rounded-[16px] border border-line bg-card p-5 text-[15px] leading-[22px] text-ink"
@@ -70,7 +61,7 @@ async function Intro({ params, searchParams }: { params: Props["params"]; search
           <T>Send introduction</T>
         </button>
       </form>
-      <p className="mt-6 text-center text-[11px] text-muted"><T>Your contacts stay hidden until they accept · Max 200 characters</T></p>
+      <p className="mt-6 text-center text-[11px] text-muted"><T values={{ max: INTRO_MAX }}>{"Your contacts stay hidden until they accept · Max {max} characters"}</T></p>
     </Screen>
   );
 }
