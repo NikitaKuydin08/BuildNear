@@ -2,18 +2,17 @@
 
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { RedirectType, redirect } from "next/navigation";
 import { after } from "next/server";
 import { getDb } from "@/db";
 import { events, introRequests } from "@/db/schema";
 import { recordConnection } from "@/lib/brain";
+import { INTRO_MAX } from "@/lib/intro-draft";
 import { isObjectionable } from "@/lib/objectionable";
 import { notify } from "@/lib/push";
 import { canConnect, getIntro, getUser } from "@/lib/queries";
 import { blockedWith } from "@/lib/safety";
 import { requireUserId } from "@/lib/session";
-
-const MAX_MESSAGE = 200;
 
 // Only accepted connections are remembered by the Brain (declines never). Runs after the response is sent.
 function rememberConnection(req: { id: string; fromUserId: string; toUserId: string; eventId: string | null; message: string }) {
@@ -49,7 +48,7 @@ export async function sendIntro(formData: FormData) {
   const me = await requireUserId();
   const to = String(formData.get("toUserId") ?? "");
   const back = safeBack(formData.get("back"));
-  const message = String(formData.get("message") ?? "").trim().slice(0, MAX_MESSAGE);
+  const message = String(formData.get("message") ?? "").trim().slice(0, INTRO_MAX);
 
   if (!to || to === me) redirect(back);
   const { allowed, eventId } = await canConnect(me, to);
@@ -79,7 +78,14 @@ export async function sendIntro(formData: FormData) {
   }
 
   revalidatePath("/inbox");
-  redirect(back);
+  // The sheet on the People deck has its own history entry; replacing it keeps Back to a single step.
+  redirect(back, formData.get("replace") ? RedirectType.replace : RedirectType.push);
+}
+
+// The "Let's connect" sheet stays open with the note still in it when the words are not allowed, so it gets an answer instead of a redirect.
+export async function sendIntroFromSheet(formData: FormData): Promise<"words" | void> {
+  if (isObjectionable(String(formData.get("message") ?? ""))) return "words";
+  await sendIntro(formData);
 }
 
 // Only the recipient can accept or decline.
