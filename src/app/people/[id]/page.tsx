@@ -44,7 +44,7 @@ async function Profile({ params }: { params: PageProps<"/people/[id]">["params"]
           {person.workStatus && <p className="mt-1 text-[13px] text-muted">{WORK[person.workStatus]}</p>}
           {person.stack.length > 0 && (
             <>
-              <SectionLabel className="mt-5">Builds with · From GitHub</SectionLabel>
+              <SectionLabel className="mt-5">Builds with{person.githubLogin ? " · From GitHub" : ""}</SectionLabel>
               <div className="mt-2.5"><Chips items={person.stack} max={12} /></div>
             </>
           )}

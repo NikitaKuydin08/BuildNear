@@ -5,9 +5,11 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { BackBar, Eyebrow, Screen, Title, btnPrimary, btnSecondary, firstName, inputCls } from "@/components/ui";
 import { AiConsent } from "@/components/AiConsent";
 import { DownloadDataButton } from "@/components/DownloadDataButton";
+import { FieldPicker } from "@/components/FieldPicker";
 import { DeleteAccountButton } from "@/components/DeleteAccountButton";
 import { brainEnabled } from "@/lib/brain";
-import { FIELD_KEYS, FIELDS } from "@/lib/fields";
+import { FIELD_KEYS } from "@/lib/fields";
+import { signedInWith } from "@/lib/signed-in-with";
 import { isAdminLogin } from "@/lib/organizer";
 import { getUser, listProjects } from "@/lib/queries";
 import { requireUserId } from "@/lib/session";
@@ -31,7 +33,6 @@ async function ProfileForm({ searchParams }: { searchParams: PageProps<"/profile
 
   const proudest = mine.find((p) => p.featured) ?? null;
   const others = mine.filter((p) => !p.featured);
-  const chosen = new Set(me.topics);
   const extraTopics = me.topics.filter((t) => !FIELD_KEYS.includes(t));
 
   return (
@@ -40,8 +41,8 @@ async function ProfileForm({ searchParams }: { searchParams: PageProps<"/profile
         <PhotoUpload userId={me.id} name={me.name} photoAt={me.photoAt ? me.photoAt.getTime() : null} />
         <div>
           <p className="text-[18px] font-semibold">{me.name}</p>
-          <p className="text-[12px] text-muted">@{me.githubLogin} · From GitHub</p>
-          <p className="mt-2 text-[13px] leading-[19px] text-muted">Your stack comes from your public GitHub. Edit anything. Your contacts stay hidden until an intro is accepted.</p>
+          <p className="text-[12px] text-muted">{signedInWith(me)}</p>
+          <p className="mt-2 text-[13px] leading-[19px] text-muted">{me.githubLogin ? "Your stack comes from your public GitHub. Edit anything." : "You write this profile yourself. The more you add, the better your matches."} Your contacts stay hidden until an intro is accepted.</p>
           <Link href={`/people/${me.id}`} className="mt-2 inline-block text-[13px] font-semibold text-purple">See how others see you</Link>
         </div>
       </section>
@@ -51,19 +52,7 @@ async function ProfileForm({ searchParams }: { searchParams: PageProps<"/profile
           <h2 className="text-[17px] font-semibold">Fields you care about</h2>
           <p className={hint}>Tap all that fit. These are used to find people you would click with.</p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {FIELDS.map((f) => (
-            <label key={f.key} className="cursor-pointer">
-              <input type="checkbox" name="field" value={f.key} defaultChecked={chosen.has(f.key)} className="peer sr-only" />
-              <span
-                style={{ ["--c" as string]: f.color }}
-                className="flex h-[34px] items-center rounded-[8px] border border-line bg-card px-3 text-[13px] text-muted peer-checked:border-transparent peer-checked:bg-(--c) peer-checked:font-semibold peer-checked:text-black peer-focus-visible:ring-2"
-              >
-                {f.label}
-              </span>
-            </label>
-          ))}
-        </div>
+        <FieldPicker chosen={me.topics} />
         <label className={label}>
           Something else? (comma separated)
           <input name="topicsOther" defaultValue={extraTopics.join(", ")} className={input} />
@@ -72,6 +61,13 @@ async function ProfileForm({ searchParams }: { searchParams: PageProps<"/profile
 
       <section className={card}>
         <h2 className="text-[17px] font-semibold">About you</h2>
+        {/* A GitHub name is refreshed at every sign-in, so only people without GitHub edit it here. */}
+        {!me.githubLogin && (
+          <label className={label}>
+            Name
+            <input name="name" required maxLength={60} defaultValue={me.name} autoComplete="name" className={input} />
+          </label>
+        )}
         <label className={label}>
           Builds with (comma separated)
           <input name="stack" defaultValue={me.stack.join(", ")} className={input} />
@@ -105,6 +101,7 @@ async function ProfileForm({ searchParams }: { searchParams: PageProps<"/profile
           <p className={hint}>The one thing you want people to ask you about. It appears at the top of your profile and on your card.</p>
         </div>
         <ProudestProject
+          canImport={!!me.githubLogin}
           initial={proudest ? { id: proudest.id, title: proudest.title, description: proudest.description, stack: proudest.stack.join(", "), url: proudest.url ?? "" } : null}
         />
       </section>

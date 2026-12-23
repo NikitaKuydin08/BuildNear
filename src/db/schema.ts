@@ -4,8 +4,13 @@ import { sql } from "drizzle-orm";
 // Structured data lives here. The Living Brain stores judgments and reasons, not these rows.
 export const users = pgTable("users", {
   id: uuid("id").defaultRandom().primaryKey(),
-  githubId: text("github_id").notNull().unique(),
-  githubLogin: text("github_login").notNull(),
+  // How the person signs in: one column per provider (a new provider = one more nullable column), exactly one of them set. githubLogin comes with githubId.
+  githubId: text("github_id").unique(),
+  githubLogin: text("github_login"),
+  // Google's "sub" claim: stable for life, unlike an email address. The email itself is not requested or stored.
+  googleId: text("google_id").unique(),
+  // Apple's "sub" claim. It belongs to the Apple developer account that publishes the app, so moving the app to another account needs a migration.
+  appleId: text("apple_id").unique(),
   name: text("name").notNull(),
   avatarUrl: text("avatar_url"),
   stack: text("stack").array().notNull().default(sql`'{}'::text[]`),

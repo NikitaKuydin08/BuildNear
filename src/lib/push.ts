@@ -1,11 +1,11 @@
-import { createPrivateKey, sign } from "node:crypto";
 import http2 from "node:http2";
 import { eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
 import { deviceTokens } from "@/db/schema";
+import { appleJwt, appleKeySet } from "@/lib/apple";
 
 // iPhone notifications, sent straight to Apple (APNs) over HTTP/2. Off until these are set:
-//   APNS_KEY_P8 (contents of the .p8 key), APNS_KEY_ID, APPLE_TEAM_ID.
+//   APPLE_KEY_P8 (contents of the .p8 key), APPLE_KEY_ID, APPLE_TEAM_ID.
 // Builds run from Xcode use Apple's test server: set APNS_HOST=https://api.sandbox.push.apple.com for those.
 const TOPIC = "com.buildnear.app";
 
@@ -14,11 +14,7 @@ let cached: { jwt: string; at: number } | null = null;
 // Apple wants the same signed token reused for 20 to 60 minutes.
 function providerToken() {
   if (cached && Date.now() - cached.at < 40 * 60_000) return cached.jwt;
-  const part = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
-  const body = `${part({ alg: "ES256", kid: process.env.APNS_KEY_ID })}.${part({ iss: process.env.APPLE_TEAM_ID, iat: Math.floor(Date.now() / 1000) })}`;
-  // Vercel keeps line breaks in a pasted key; "\n" typed as two characters is accepted as well.
-  const key = createPrivateKey(process.env.APNS_KEY_P8!.replace(/\\n/g, "\n"));
-  const jwt = `${body}.${sign("sha256", Buffer.from(body), { key, dsaEncoding: "ieee-p1363" }).toString("base64url")}`;
+  const jwt = appleJwt({});
   cached = { jwt, at: Date.now() };
   return jwt;
 }
@@ -47,7 +43,7 @@ function post(client: http2.ClientHttp2Session, token: string, payload: string) 
 // `path` is the screen that opens on tap. Message text is never included: it would show on a locked phone.
 // Call it inside after(): it never throws and never delays the person who caused it.
 export async function notify(userId: string, title: string, path: string) {
-  if (!process.env.APNS_KEY_P8 || !process.env.APNS_KEY_ID || !process.env.APPLE_TEAM_ID) return;
+  if (!appleKeySet) return;
   let client: http2.ClientHttp2Session | null = null;
   try {
     const db = getDb();

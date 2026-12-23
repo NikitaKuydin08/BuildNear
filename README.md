@@ -2,7 +2,7 @@
 
 Meet the right builders at tech events. A mobile-first web app (installable as a PWA) for BNB Hack Bangkok.
 
-You sign in with GitHub, check in at the venue by scanning a QR code, and see who else is there, ranked by who you would actually click with. Contacts stay hidden until both sides agree.
+You sign in with GitHub, Apple or Google, check in at the venue by scanning a QR code, and see who else is there, ranked by who you would actually click with. Contacts stay hidden until both sides agree.
 
 Live: https://buildnear-eight.vercel.app
 
@@ -10,7 +10,7 @@ Built solo for **BNB Hack Bangkok** (Nov 25-27, 2026): Developer Track and ChatA
 
 ## What it does
 
-- **GitHub sign-in.** Your profile (name, picture, main languages) comes from your public GitHub. You can edit everything.
+- **GitHub, Apple or Google sign-in.** With GitHub, your profile (name, main languages) comes from your public repositories. With Apple or Google, you write it yourself. You can edit everything.
 - **Check in at the venue.** The organizer shows a QR code that changes every 30 seconds. Scanning it signs you in (if needed) and checks you in. A typed code is the fallback. Check-in only works from 2 hours before the event until it ends.
 - **People feed** for the event you are at:
   - **Everyone**: all checked-in people.
@@ -34,9 +34,27 @@ It never receives contact details, photos, location, wallet addresses, or declin
 
 The Brain is only used for **ranking**: the app asks it which profiles are closest in meaning to yours and shows the similarity as a percentage. Text written by the Brain is **not** shown to other users, because its summaries can mention who met whom. If the Brain is off or slow, the app falls back to the plain score and keeps working.
 
-## Why GitHub-only sign-in (for now)
+## Three ways to sign in
 
-GitHub gives us a real, verifiable builder profile with no form to fill in, which fits a developer event. The trade-off is clear: people without GitHub cannot join yet. A Google sign-in with a manual profile is the planned next step, and nothing in the matching depends on GitHub.
+- **GitHub** builds the profile for you (name, main languages, topics), with no form to fill in.
+- **Google** is for people without GitHub. Google only gives a name, so the app asks for the rest: what you build with and the fields you care about. At an event those questions are part of the check-in screen; otherwise they are on `/profile/setup`, shown until the profile has something in it. Only the `openid profile` scopes are requested, so the app never sees the email address.
+
+- **Apple** works like Google. Apple sends the name only at the very first sign-in, and only if the person shares it. The email address is not requested. The App Store requires this option next to GitHub and Google.
+
+Accounts from different providers are separate, even for the same person. Admin access is by GitHub login only.
+
+### Turn on Google sign-in
+
+1. On an existing database, run `src/db/sql/google-sign-in.sql` first (Neon console, SQL Editor). Do this before deploying the code.
+2. In [Google Cloud Console](https://console.cloud.google.com/auth/clients), create an OAuth client of type **Web application** with these redirect URIs:
+   - `https://buildnear-eight.vercel.app/api/auth/callback/google`
+   - `http://localhost:3000/api/auth/callback/google`
+3. Set the app's audience to **External** and publish it to **In production**. In "Testing", only listed test users can sign in.
+4. Put the client ID and secret in `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`, in `.env.local` and in Vercel, then redeploy. The button is hidden until both are set.
+
+### Turn on Sign in with Apple
+
+It needs a paid Apple developer account. The steps are in [docs/app-store.md](docs/app-store.md#sign-in-with-apple).
 
 ## GitHub App permissions
 
@@ -44,7 +62,7 @@ Sign-in uses a GitHub App with read-only **Metadata** access. To add a private r
 
 ## How it works
 
-1. Scan the event QR (or type the code) and sign in with GitHub.
+1. Scan the event QR (or type the code) and sign in with GitHub, Apple or Google.
 2. Review your profile and consent to join the event.
 3. Browse the people at the event, one card at a time, with a "why matched" line.
 4. Send an intro request with a short note. Contacts stay hidden.

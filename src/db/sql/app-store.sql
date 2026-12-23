@@ -1,8 +1,14 @@
--- Tables and columns for reporting, blocking, AI consent and notifications.
+-- Tables and columns for reporting, blocking, AI consent, notifications and Sign in with Apple. Needs google-sign-in.sql first.
 -- Only adds things, so the version that is live now keeps working. Run it BEFORE deploying this code. Safe to run twice.
 begin;
 alter table users add column if not exists ai_consent boolean not null default false;
 alter table users add column if not exists suspended_at timestamptz;
+alter table users add column if not exists apple_id text;
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'users_apple_id_unique') then
+    alter table users add constraint users_apple_id_unique unique (apple_id);
+  end if;
+end $$;
 
 create table if not exists blocks (
   blocker_id uuid not null constraint blocks_blocker_id_users_id_fk references users(id) on delete cascade,

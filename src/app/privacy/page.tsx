@@ -18,7 +18,9 @@ export default function PrivacyPage() {
 
       <h2 className={h2}>What we collect, and how</h2>
       <ul className="list-disc pl-5">
-        <li className={li}><b>From GitHub, when you sign in:</b> your name, GitHub username, avatar, and public repository languages and topics. We never receive your GitHub password. The temporary GitHub access token lives only in your encrypted session cookie, never in our database.</li>
+        <li className={li}><b>From GitHub, if you sign in with GitHub:</b> your name, GitHub username, avatar, and public repository languages and topics. We never receive your GitHub password. The temporary GitHub access token lives only in your encrypted session cookie, never in our database.</li>
+        <li className={li}><b>From Google, if you sign in with Google instead:</b> your name and an account number that lets us recognise you next time. We do not ask for your email address and never receive your Google password. You write the rest of your profile yourself.</li>
+        <li className={li}><b>From Apple, if you sign in with Apple instead:</b> your name, if you choose to share it, and an account number that lets us recognise you next time. We do not ask for your email address. A key that lets us end the link with Apple when you delete your account lives only in your encrypted session cookie, never in our database.</li>
         <li className={li}><b>From your repositories, only if you pick them:</b> on &quot;Import from GitHub&quot; we read the name, description (or the first paragraph of the README) and main language of a repository you choose (private ones too, if you gave the app access). We never read code. A private repository shows no link.</li>
         <li className={li}><b>A profile picture, only if you upload one:</b> your phone shrinks it to a small square before sending. It is shown to signed-in people who can see your card or profile. Remove it any time on your profile, and it is deleted with your account.</li>
         <li className={li}><b>From you:</b> stack, interests, tags, meeting preference, work status (optional), up to 3 projects, and optional Telegram, WhatsApp, LinkedIn and email contacts, and a wallet address if you claim a badge.</li>
@@ -39,7 +41,7 @@ export default function PrivacyPage() {
 
       <h2 className={h2}>Who else processes it</h2>
       <ul className="list-disc pl-5">
-        <li className={li}><b>GitHub</b> (sign-in). <b>Vercel</b> (hosting). <b>Neon</b> (database, Singapore).</li>
+        <li className={li}><b>GitHub</b>, <b>Google</b> or <b>Apple</b> (sign-in, whichever you choose). <b>Vercel</b> (hosting). <b>Neon</b> (database, Singapore).</li>
         <li className={li}><b>Living Brain</b> (optional smart matching, <b>off until you turn it on</b> at check-in or in your profile): if you agree, a short text summary of your profile (name, stack, interests, tags, meeting style, proudest project) and the events you check in to are sent to this service, which uses external AI processing. When an intro is accepted and both people agreed to this, the two names, the event and the intro message (shortened) are sent too, so the Brain can remember why you met. Declined intros are never sent. Phone numbers, emails and links typed into an intro message are removed before it is sent. We never send contacts, messages, location or wallet address. Copies there cannot be deleted automatically from this app; ask us and we will remove them.</li>
         <li className={li}><b>Apple</b> delivers iPhone notifications. They carry the other person’s name, never the text of a message.</li>
         <li className={li}><b>The organizer</b> (the person running this app) can see a private page that lists how the matching re-ordered feeds (names, positions, timing) and how often intro requests were accepted, to judge whether the matching works. Nothing else is added to it.</li>

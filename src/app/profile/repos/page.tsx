@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { githubToken, listMyRepos } from "@/lib/github";
 import { ConfirmSubmit } from "@/components/ConfirmSubmit";
 import { getUser, listProjects } from "@/lib/queries";
@@ -19,6 +20,8 @@ async function RepoList({ searchParams }: { searchParams: PageProps<"/profile/re
   const me = await getUser(await requireUserId("/profile/repos"));
   const token = await githubToken();
   if (!me) return null;
+  // Signed in without GitHub: there are no repositories to import.
+  if (!me.githubLogin) redirect("/profile");
   if (!token) return <p className="text-sm text-muted">{ERRORS.token}</p>;
 
   const [{ repos, hasInstallation }, mine] = await Promise.all([listMyRepos(me.githubLogin, token), listProjects(me.id)]);

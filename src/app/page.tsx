@@ -2,12 +2,18 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
-import { auth, signIn } from "@/auth";
+import { appleEnabled, auth, googleEnabled, signIn } from "@/auth";
+import { AppleLogo } from "@/components/AppleLogo";
+import { GoogleLogo } from "@/components/GoogleLogo";
 import { NativeSignIn } from "@/components/NativeSignIn";
 import { TopBar } from "@/components/TopBar";
-import { Eyebrow, Icon, Lead, Poster, Screen, Title, btnPrimary } from "@/components/ui";
+import { Eyebrow, Icon, Lead, Poster, Screen, Title, btnPrimary, btnSecondary } from "@/components/ui";
 import { eventCounts, getEventBySlug } from "@/lib/queries";
 import { safePath } from "@/lib/session";
+
+// Apple's rules for a custom button: its logo, black (or white on dark), and as large as the other sign-in buttons.
+const btnApple =
+  "flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[14px] bg-black px-5 text-[15px] font-semibold text-white hover:opacity-90 dark:bg-white dark:text-black";
 
 // Figma 01 · QR arrival. When the sign-in was opened from an event QR, the event card is shown; otherwise the plain welcome.
 async function Arrival({ next }: { next: Promise<string | string[] | undefined> }) {
@@ -19,6 +25,12 @@ async function Arrival({ next }: { next: Promise<string | string[] | undefined> 
   const slug = target.match(/^\/events\/([^/?]+)\/checkin/)?.[1];
   const event = slug ? await getEventBySlug(decodeURIComponent(slug)) : null;
   const counts = event ? await eventCounts(event.id) : null;
+
+  // GitHub fills the profile; Google and Apple cannot, so those people pass the setup screen first (it lets a finished profile straight through).
+  // At the venue the check-in screen asks for the basics itself (the QR is short-lived).
+  const setup = slug ? target : `/profile/setup?next=${encodeURIComponent(target)}`;
+  // In the iPhone app's sign-in sheet the session goes back to the app first, and the app opens the setup screen (NativeSignIn below).
+  const viaSetup = target.startsWith("/native/finish") ? target : setup;
 
   return (
     <>
@@ -42,7 +54,7 @@ async function Arrival({ next }: { next: Promise<string | string[] | undefined> 
         </div>
       </div>
 
-      <NativeSignIn next={target} />
+      <NativeSignIn next={setup} />
 
       <div className="web-only flex flex-col">
       <details className="mt-5 rounded-[16px] bg-card p-4 text-[12px] leading-[17px] text-muted">
@@ -64,6 +76,35 @@ async function Arrival({ next }: { next: Promise<string | string[] | undefined> 
           Continue with GitHub
         </button>
       </form>
+      {appleEnabled && (
+        <form
+          className="mt-3"
+          action={async () => {
+            "use server";
+            await signIn("apple", { redirectTo: viaSetup });
+          }}
+        >
+          <button className={btnApple} type="submit">
+            <AppleLogo /> Continue with Apple
+          </button>
+        </form>
+      )}
+      {googleEnabled && (
+        <form
+          className="mt-3"
+          action={async () => {
+            "use server";
+            await signIn("google", { redirectTo: viaSetup });
+          }}
+        >
+          <button className={btnSecondary} type="submit">
+            <GoogleLogo /> Continue with Google
+          </button>
+        </form>
+      )}
+      {(appleEnabled || googleEnabled) && (
+        <p className="mt-2 text-center text-[12px] text-muted">No GitHub? Use {[appleEnabled && "Apple", googleEnabled && "Google"].filter(Boolean).join(" or ")} and write your profile yourself.</p>
+      )}
       <p className="mt-4 text-center text-[12px] text-muted">No download. No wallet needed.</p>
       </div>
       <p className="mt-3 text-center text-[11px] leading-[16px] text-muted">

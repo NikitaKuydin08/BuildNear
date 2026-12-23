@@ -37,7 +37,24 @@ These are hard or impossible to change later:
 | --- | --- |
 | `NEXT_PUBLIC_SUPPORT_EMAIL` | An address you are happy to publish |
 | `APPLE_TEAM_ID` | developer.apple.com, Membership details |
-| `APNS_KEY_ID`, `APNS_KEY_P8` | developer.apple.com, Keys, new key with Apple Push Notifications service |
+| `APPLE_KEY_ID`, `APPLE_KEY_P8` | The key from "Sign in with Apple" below. It also sends the notifications |
+| `AUTH_APPLE_ID` | The Services ID from "Sign in with Apple" below |
+
+## Sign in with Apple
+
+App Store rule 4.8 asks for it because the app offers GitHub and Google. The owner of the Apple developer account does this once, in [Certificates, Identifiers & Profiles](https://developer.apple.com/account/resources). Run `src/db/sql/app-store.sql` before deploying.
+
+1. **Identifiers, App IDs, `com.buildnear.app`:** tick **Sign in with Apple** and **Push Notifications**, then save. Create the App ID first if it is not there.
+2. **Identifiers, +, Services IDs:** description "BuildNear" (people see it on Apple's sign-in page), identifier `com.buildnear.app.web`. Open it, tick **Sign in with Apple**, Configure:
+   - Primary App ID: `com.buildnear.app`
+   - Domain: `buildnear-eight.vercel.app`
+   - Return URL: `https://buildnear-eight.vercel.app/api/auth/callback/apple`
+3. **Keys, +:** tick **Apple Push Notifications service** and **Sign in with Apple** (Configure: the same App ID). Download the `.p8` file. Apple lets you download it only once.
+4. In Vercel, set `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_KEY_P8` (the whole text of the file, marked Sensitive) and `AUTH_APPLE_ID` (`com.buildnear.app.web`), then redeploy. The button is hidden until all four are set.
+
+Apple refuses `localhost` as a return address, so this can only be tested on the deployed site.
+
+How it works: Apple has no fixed client secret, so `src/lib/apple.ts` signs a new one from the key for every request. Apple answers with a POST from its own site, which is why `src/auth.ts` relaxes three cookies. Deleting an account also tells Apple to end the link.
 
 ## Upload
 
