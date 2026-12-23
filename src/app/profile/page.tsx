@@ -3,7 +3,10 @@ import Link from "next/link";
 import { signOut } from "@/auth";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { BackBar, Eyebrow, Screen, Title, btnPrimary, btnSecondary, firstName, inputCls } from "@/components/ui";
+import { AiConsent } from "@/components/AiConsent";
+import { DownloadDataButton } from "@/components/DownloadDataButton";
 import { DeleteAccountButton } from "@/components/DeleteAccountButton";
+import { brainEnabled } from "@/lib/brain";
 import { FIELD_KEYS, FIELDS } from "@/lib/fields";
 import { isAdminLogin } from "@/lib/organizer";
 import { getUser, listProjects } from "@/lib/queries";
@@ -127,6 +130,8 @@ async function ProfileForm({ searchParams }: { searchParams: PageProps<"/profile
         <label className={label}>Email<input name="contactEmail" type="email" defaultValue={me.contactEmail ?? ""} placeholder="you@example.com" autoCapitalize="none" className={input} /></label>
       </section>
 
+      {brainEnabled() && <AiConsent checked={me.aiConsent} />}
+
       {sp.saved && <p className="text-[13px] font-semibold text-purple">Saved.</p>}
       <button className={btnPrimary} type="submit">
         Save
@@ -175,7 +180,9 @@ export default function ProfilePage(props: PageProps<"/profile">) {
         <AdminLink />
       </Suspense>
       <div className="flex flex-col gap-3">
-        <a href="/api/me/export" className={outlineBtn}>Download my data</a>
+        <Link href="/profile/blocked" className={outlineBtn}>Blocked people</Link>
+        <Link href="/support" className={outlineBtn}>Help and rules</Link>
+        <DownloadDataButton />
         <DeleteAccountButton />
         <form
           action={async () => {

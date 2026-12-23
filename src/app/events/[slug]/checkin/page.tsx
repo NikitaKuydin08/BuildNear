@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { Avatar } from "@/components/Avatar";
 import { ConsentJoin } from "@/components/ConsentJoin";
 import { BackBar, Chips, Eyebrow, FootNote, SectionLabel, Screen, Title, firstName, inputCls } from "@/components/ui";
+import { brainEnabled } from "@/lib/brain";
 import { makeToken, verifyToken } from "@/lib/qr-token";
 import { getAttendance, getEventBySlug, getUser } from "@/lib/queries";
 import { requireUserId } from "@/lib/session";
@@ -61,7 +62,7 @@ async function Review({ params, searchParams }: { params: PageProps<"/events/[sl
         <input name="explore" defaultValue={me.tags.join(", ")} maxLength={300} placeholder="Creative tools, product design" className={`${inputCls} mt-3 min-h-[70px]`} />
         <p className="mt-3 text-[12px] text-muted">Your interests are yours to choose.</p>
 
-        <ConsentJoin eventTitle={event.title} />
+        <ConsentJoin eventTitle={event.title} askAi={brainEnabled() && !me.aiConsent} />
       </form>
       <FootNote>Checking in proves you are at the venue. Your contacts stay hidden until you accept an introduction.</FootNote>
     </Screen>

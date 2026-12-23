@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { AiConsent } from "@/components/AiConsent";
 import { Icon, btnPrimary } from "@/components/ui";
 
 // Figma 02/03: the "Join the event" button stays disabled until the visibility box is ticked.
-export function ConsentJoin({ eventTitle }: { eventTitle: string }) {
+export function ConsentJoin({ eventTitle, askAi }: { eventTitle: string; askAi: boolean }) {
   const [ok, setOk] = useState(false);
   return (
     <>
@@ -20,6 +21,7 @@ export function ConsentJoin({ eventTitle }: { eventTitle: string }) {
           Show my profile to people at {eventTitle}. I can hide it anytime.
         </span>
       </label>
+      {askAi && <AiConsent className="mt-3" />}
       <button type="submit" disabled={!ok} className={`${btnPrimary} mt-8`}>
         Join the event
       </button>

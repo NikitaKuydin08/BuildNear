@@ -15,6 +15,8 @@ export type BrainUser = {
   tags: string[];
   meetPreference: string;
   workStatus: string | null;
+  // Nothing about a person is sent to the Brain without this. Checked in every function below.
+  aiConsent: boolean;
   project?: { title: string; description: string } | null;
 };
 
@@ -74,7 +76,7 @@ export function profileNote(u: BrainUser) {
 
 // One capture per profile version. The hash is part of originRef, so an unchanged profile is never re-sent.
 export async function syncProfile(u: BrainUser) {
-  if (!brainEnabled()) return false;
+  if (!brainEnabled() || !u.aiConsent) return false;
   const content = profileNote(u);
   const hash = createHash("sha1").update(content).digest("hex").slice(0, 8);
   try {
@@ -94,7 +96,8 @@ export async function syncProfile(u: BrainUser) {
 
 // Memory of a made connection (accepted intros only; declines are never stored). `reason` is the intro message = the stated goal.
 export async function recordConnection(a: BrainUser, b: BrainUser, eventTitle: string | null, requestId: string, reason?: string | null) {
-  if (!brainEnabled()) return false;
+  // The note names both people, so both must have agreed.
+  if (!brainEnabled() || !a.aiConsent || !b.aiConsent) return false;
   const content = `${a.name} (@${a.githubLogin}) and ${b.name} (@${b.githubLogin}) connected${
     eventTitle ? ` at ${eventTitle}` : ""
   }. Shared ground: ${a.stack.filter((s) => b.stack.map((x) => x.toLowerCase()).includes(s.toLowerCase())).join(", ") || "different stacks"}.${
@@ -115,7 +118,7 @@ export async function recordConnection(a: BrainUser, b: BrainUser, eventTitle: s
 
 // Memory of "who was at which event". Only the fact of a venue check-in, never a time, place or position.
 export async function recordCheckIn(u: BrainUser, eventTitle: string, eventId: string) {
-  if (!brainEnabled()) return false;
+  if (!brainEnabled() || !u.aiConsent) return false;
   const content = `${u.name} (@${u.githubLogin}) checked in at ${eventTitle}.`;
   try {
     await (await client()).captures.capture(
@@ -137,7 +140,8 @@ export async function brainPicks(
   me: BrainUser,
   candidates: { id: string; name: string; githubLogin: string }[],
 ): Promise<Map<string, BrainPick> | null> {
-  if (!brainEnabled()) return null;
+  // The question itself describes me, so it needs my consent too.
+  if (!brainEnabled() || !me.aiConsent) return null;
   const query = `Which builders should this person meet? ${profileNote(me)}`;
   try {
     const results = await (await client()).workspace.searchPages(

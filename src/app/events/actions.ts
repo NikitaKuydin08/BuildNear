@@ -9,6 +9,7 @@ import { attendances, badges, users } from "@/db/schema";
 import { confirmMint, hasBadgeOnChain, isMinterAddress, isWallet, sendMint } from "@/lib/chain";
 import { verifyToken } from "@/lib/qr-token";
 import { recordCheckIn, syncProfile } from "@/lib/brain";
+import { isObjectionable } from "@/lib/objectionable";
 import { getBadge, getBrainUser, getEventBySlug } from "@/lib/queries";
 import { requireUserId } from "@/lib/session";
 
@@ -32,8 +33,10 @@ export async function checkIn(formData: FormData) {
   const db = getDb();
   // "I want to explore" from the review screen (Figma 02) is saved as the profile's interests (tags).
   if (formData.has("explore")) {
-    const tags = [...new Set(String(formData.get("explore") ?? "").split(",").map((x) => x.trim().slice(0, 30)).filter(Boolean))].slice(0, 12);
-    await db.update(users).set({ tags }).where(eq(users.id, userId));
+    const tags = [...new Set(String(formData.get("explore") ?? "").split(",").map((x) => x.trim().slice(0, 30)).filter((x) => x && !isObjectionable(x)))].slice(0, 12);
+    // The Brain question is on the same screen, only for people who have not agreed yet. Not ticking it changes nothing.
+    const agreed = formData.get("aiConsent") === "on" ? { aiConsent: true } : {};
+    await db.update(users).set({ tags, ...agreed }).where(eq(users.id, userId));
   }
   await db.insert(attendances).values({ userId, eventId: event.id }).onConflictDoNothing();
   await db

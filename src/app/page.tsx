@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { auth, signIn } from "@/auth";
+import { NativeSignIn } from "@/components/NativeSignIn";
 import { TopBar } from "@/components/TopBar";
 import { Eyebrow, Icon, Lead, Poster, Screen, Title, btnPrimary } from "@/components/ui";
 import { eventCounts, getEventBySlug } from "@/lib/queries";
@@ -41,6 +42,9 @@ async function Arrival({ next }: { next: Promise<string | string[] | undefined> 
         </div>
       </div>
 
+      <NativeSignIn next={target} />
+
+      <div className="web-only flex flex-col">
       <details className="mt-5 rounded-[16px] bg-card p-4 text-[12px] leading-[17px] text-muted">
         <summary className="cursor-pointer font-semibold text-ink">What GitHub will ask, in plain words</summary>
         <p className="mt-2">
@@ -61,8 +65,9 @@ async function Arrival({ next }: { next: Promise<string | string[] | undefined> 
         </button>
       </form>
       <p className="mt-4 text-center text-[12px] text-muted">No download. No wallet needed.</p>
+      </div>
       <p className="mt-3 text-center text-[11px] leading-[16px] text-muted">
-        By signing in you agree to the <Link href="/privacy" className="underline">privacy notice</Link>: what we collect, why, and how to delete it.
+        By signing in you agree to the <Link href="/terms" className="underline">community rules</Link> and the <Link href="/privacy" className="underline">privacy notice</Link>: what we collect, why, and how to delete it.
       </p>
       <Link href="/admin/events" className="mt-3 self-center text-[11px] text-muted underline">
         Staff

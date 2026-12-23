@@ -1,0 +1,54 @@
+name: iPhone app
+
+# Compiles the iPhone app on a cloud Mac, starts it in the simulator against this branch's own code, and keeps screenshots.
+on:
+  pull_request:
+    paths: ["ios/**", "native-shell/**", "capacitor.config.ts", "src/lib/native*.ts", "src/components/Native*", "package-lock.json", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Build and start the site
+        env: { AUTH_SECRET: ci-only-not-a-secret, AUTH_GITHUB_ID: ci, AUTH_GITHUB_SECRET: ci, AUTH_TRUST_HOST: "true" }
+        run: |
+          npx next build
+          nohup npx next start -p 3000 > "$RUNNER_TEMP/next.log" 2>&1 &
+      - name: Compile
+        run: |
+          CAP_SERVER_URL=http://localhost:3000 npx cap sync ios
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tee "$RUNNER_TEMP/xcode.log" | grep -E "error:|warning: .*App/App|BUILD" 
+      - name: Run it
+        run: |
+          mkdir -p shots
+          phone=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone 1[67] Pro \([0-9A-F-]{36}\)' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$phone" && xcrun simctl bootstatus "$phone"
+          xcrun simctl install "$phone" build/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch "$phone" com.buildnear.app
+          sleep 25
+          xcrun simctl io "$phone" screenshot shots/home.png
+          # Without a server the offline screen must appear.
+          pkill -f "next" || true
+          xcrun simctl terminate "$phone" com.buildnear.app
+          xcrun simctl launch "$phone" com.buildnear.app
+          sleep 12
+          xcrun simctl io "$phone" screenshot shots/offline.png
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-check
+          path: |
+            shots
+            ${{ runner.temp }}/xcode.log
+            ${{ runner.temp }}/next.log
