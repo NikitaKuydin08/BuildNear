@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
-import { appleEnabled, auth, googleEnabled, signIn } from "@/auth";
+import { appleEnabled, googleEnabled, signIn } from "@/auth";
 import { AppleLogo } from "@/components/AppleLogo";
 import { GoogleLogo } from "@/components/GoogleLogo";
 import { NativeSignIn } from "@/components/NativeSignIn";
@@ -12,7 +12,7 @@ import { LanguagePicker } from "@/components/LanguagePicker";
 import { T } from "@/i18n/client";
 import { getT } from "@/i18n/server";
 import { eventCounts, getEventBySlug } from "@/lib/queries";
-import { safePath } from "@/lib/session";
+import { currentAccount, safePath } from "@/lib/session";
 
 // Apple's rules for a custom button: its logo, black (or white on dark), and as large as the other sign-in buttons.
 const btnApple =
@@ -21,9 +21,9 @@ const btnApple =
 // Figma 01 · QR arrival. When the sign-in was opened from an event QR, the event card is shown; otherwise the plain welcome.
 async function Arrival({ next }: { next: Promise<string | string[] | undefined> }) {
   await connection();
-  const [t, session] = await Promise.all([getT(), auth()]);
+  const t = await getT();
   const target = safePath(await next);
-  if (session?.user) redirect(target);
+  if (await currentAccount()) redirect(target);
 
   const slug = target.match(/^\/events\/([^/?]+)\/checkin/)?.[1];
   const event = slug ? await getEventBySlug(decodeURIComponent(slug)) : null;

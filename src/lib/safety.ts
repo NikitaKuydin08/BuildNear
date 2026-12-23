@@ -48,9 +48,10 @@ export async function blockedIds(meId: string) {
   return new Set(rows.map((r) => (r.blockerId === meId ? r.blockedId : r.blockerId)));
 }
 
-export async function isSuspended(userId: string) {
+// "missing": the session cookie is valid, but its account is gone (deleted on another device, or removed from the database).
+export async function accountState(userId: string): Promise<"ok" | "suspended" | "missing"> {
   const [row] = await getDb().select({ at: users.suspendedAt }).from(users).where(eq(users.id, userId)).limit(1);
-  return !!row?.at;
+  return !row ? "missing" : row.at ? "suspended" : "ok";
 }
 
 export async function listBlocked(meId: string) {

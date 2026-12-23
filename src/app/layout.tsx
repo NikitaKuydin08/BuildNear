@@ -6,6 +6,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { T } from "@/i18n/client";
 import { LocaleProvider } from "@/i18n/LocaleProvider";
 import { NativeBridge } from "@/components/NativeBridge";
+import { SignOutLink } from "@/components/SignOutLink";
 import "./globals.css";
 
 // Inter, self-hosted (the same file the design uses), so builds never depend on Google Fonts.
@@ -57,6 +58,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <Link href="/terms" className="underline underline-offset-2"><T>Terms</T></Link>
                 {" · "}
                 <Link href="/support" className="underline underline-offset-2"><T>Help</T></Link>
+                <Suspense fallback={null}>
+                  <SignOutLink />
+                </Suspense>
               </footer>
             </div>
             <Suspense fallback={null}>

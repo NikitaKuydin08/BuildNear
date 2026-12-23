@@ -38,7 +38,7 @@ async function Report({ params, searchParams }: { params: Props["params"]; searc
           <legend className="sr-only"><T>Reason</T></legend>
           {REPORT_REASONS.map((r) => (
             <label key={r.key} className="flex min-h-[52px] cursor-pointer items-center gap-3 rounded-[14px] border border-line bg-card px-4 text-[15px] has-checked:border-purple has-focus-visible:ring-2">
-              <input type="radio" name="reason" value={r.key} className="size-5 accent-purple" />
+              <input type="radio" name="reason" value={r.key} className="size-5 shrink-0 accent-purple" />
               <T>{r.label}</T>
             </label>
           ))}
