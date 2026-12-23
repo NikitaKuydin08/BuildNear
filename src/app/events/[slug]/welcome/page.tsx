@@ -6,9 +6,11 @@ import { TopBar } from "@/components/TopBar";
 import { Eyebrow, IconBubble, Lead, Screen, Title, btnPrimary, btnSecondary } from "@/components/ui";
 import { T } from "@/i18n/client";
 import { msg } from "@/i18n/msg";
+import { getT } from "@/i18n/server";
 import { BADGE_FIELDS, BADGE_LEVELS, badgeSrc, levelIndex } from "@/lib/badge-levels";
-import { eventCounts, fieldProgress, getAttendance, getEventBySlug } from "@/lib/queries";
+import { attendedEvents, eventCounts, fieldProgress, getAttendance, getEventBySlug } from "@/lib/queries";
 import { requireUserId } from "@/lib/session";
+import { specialSrc } from "@/lib/special-badges";
 
 // Figma 04 · Checked in. Shown right after a successful check-in.
 async function Welcome({ params }: { params: PageProps<"/events/[slug]/welcome">["params"] }) {
@@ -19,7 +21,7 @@ async function Welcome({ params }: { params: PageProps<"/events/[slug]/welcome">
   const attendance = await getAttendance(meId, event.id);
   if (!attendance?.checkedInAt) redirect(`/events/${slug}`);
 
-  const [counts, progress] = await Promise.all([eventCounts(event.id), fieldProgress(meId)]);
+  const [t, counts, progress, attended] = await Promise.all([getT(), eventCounts(event.id), fieldProgress(meId), attendedEvents(meId)]);
   const others = Math.max(0, counts.here - 1);
 
   // The field badge this check-in counts toward (only events with a field have one).
@@ -27,6 +29,8 @@ async function Welcome({ params }: { params: PageProps<"/events/[slug]/welcome">
   const count = field ? (progress.find((p) => p.field === field.key)?.count ?? 0) : 0;
   const level = field && levelIndex(count) >= 0 ? BADGE_LEVELS[levelIndex(count)] : null;
   const justReached = level && level.at === count;
+  // The very first check-in also earns "First chapter", whatever the event is about.
+  const firstEver = attended.length === 1;
 
   return (
     <Screen>
@@ -47,10 +51,22 @@ async function Welcome({ params }: { params: PageProps<"/events/[slug]/welcome">
         <Link href="/badges" className="mt-9 flex items-center gap-4 rounded-[20px] bg-card p-5">
           <Image src={badgeSrc(field.folder, level.file)} alt="" width={64} height={54} unoptimized className="h-auto w-16 shrink-0" />
           <div>
-            <p className="text-[18px] font-semibold leading-[24px]">{justReached ? `${level.name} unlocked` : `${field.label} · ${level.name}`}</p>
+            <p className="text-[18px] font-semibold leading-[24px]">{justReached ? t("{badge} unlocked", { badge: t(level.name) }) : `${t(field.label)} · ${t(level.name)}`}</p>
             <p className="mt-1 text-[12px] text-muted">
-              {count === 1 ? "Your first event. Your first chapter." : `${count} ${field.label} events. Your story keeps growing.`}
+              {count === 1
+                ? t("Your first {field} event.", { field: t(field.label) })
+                : t.n(count, "{n} {field} event. Your story keeps growing.", "{n} {field} events. Your story keeps growing.", { field: t(field.label) })}
             </p>
+          </div>
+        </Link>
+      )}
+
+      {firstEver && (
+        <Link href="/badges" className={`${level ? "mt-3" : "mt-9"} flex items-center gap-4 rounded-[20px] bg-card p-5`}>
+          <Image src={specialSrc("first-chapter")} alt="" width={64} height={54} unoptimized className="h-auto w-16 shrink-0" />
+          <div>
+            <p className="text-[18px] font-semibold leading-[24px]">{t("{badge} unlocked", { badge: t("First chapter") })}</p>
+            <p className="mt-1 text-[12px] text-muted"><T>You walked into the room. That is the hardest part.</T></p>
           </div>
         </Link>
       )}
@@ -59,9 +75,9 @@ async function Welcome({ params }: { params: PageProps<"/events/[slug]/welcome">
         <Link href={`/people?event=${slug}`} className={btnPrimary}>
           <T>Meet the builders</T>
         </Link>
-        {field && level && (
+        {(level || firstEver) && (
           <Link href="/badges" className={btnSecondary}>
-            {count === 1 ? "View my first badge" : "View my badges"}
+            <T>{firstEver ? msg("View my first badge") : msg("View my badges")}</T>
           </Link>
         )}
       </div>

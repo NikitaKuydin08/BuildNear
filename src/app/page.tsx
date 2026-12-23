@@ -81,7 +81,7 @@ async function Arrival({ next }: { next: Promise<string | string[] | undefined> 
           <p className="mt-2 text-center text-[12px] text-muted"><T>No GitHub? Use Google and write your profile yourself.</T></p>
         </form>
       )}
-      <p className="mt-4 text-center text-[12px] text-muted"><T>No download. No wallet needed.</T></p>
+      <p className="mt-4 text-center text-[12px] text-muted"><T>No download needed.</T></p>
       <p className="mt-3 text-center text-[11px] leading-[16px] text-muted">
         <T values={{ notice: <Link href="/privacy" className="underline"><T>privacy notice</T></Link> }}>
           {"By signing in you agree to the {notice}: what we collect, why, and how to delete it."}
