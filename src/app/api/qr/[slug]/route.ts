@@ -13,7 +13,7 @@ export async function GET(req: Request, ctx: RouteContext<"/api/qr/[slug]">) {
   const me = session?.user?.id ? await getUser(session.user.id) : null;
   if (!me || !isAdminLogin(me.githubLogin)) return new Response("Not found", { status: 404 });
 
-  const event = await getEventBySlug(slug);
+  const event = await getEventBySlug(slug, me.id);
   if (!event) return new Response("Not found", { status: 404 });
 
   const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? "localhost:3000";

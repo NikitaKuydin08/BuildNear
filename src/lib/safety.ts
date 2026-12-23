@@ -2,6 +2,7 @@ import { and, eq, isNull, or, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { blocks, users } from "@/db/schema";
 import { msg } from "@/i18n/msg";
+import { sameWorld } from "@/lib/test-world";
 
 // Reporting, blocking and suspension. Kept in one place so every list and every action follows the same rule.
 
@@ -17,15 +18,18 @@ export const REPORT_REASONS = [
 export const REASON_KEYS: string[] = REPORT_REASONS.map((r) => r.key);
 export const MAX_DETAILS = 500;
 
-// A condition for any query that selects from `users`: leaves out suspended people, and people I blocked or who blocked me.
+// A condition for any query that selects from `users`: leaves out suspended people, people I blocked or who blocked me,
+// and everyone outside my world (test accounts and real people never meet, see lib/test-world.ts).
 export function visibleTo(meId: string) {
   return and(
     isNull(users.suspendedAt),
+    sameWorld(meId, users.googleId),
     sql`not exists (select 1 from ${blocks} where (${blocks.blockerId} = ${meId} and ${blocks.blockedId} = ${users.id}) or (${blocks.blockedId} = ${meId} and ${blocks.blockerId} = ${users.id}))`,
   );
 }
 
-// True when contact is not allowed between two people: a block in either direction, or the other person is suspended.
+// True when contact is not allowed between two people: a block in either direction, the other person is suspended,
+// or one of them is a test account of another world.
 export async function blockedWith(meId: string, otherId: string) {
   const db = getDb();
   const [[block], [other]] = await Promise.all([
@@ -34,9 +38,9 @@ export async function blockedWith(meId: string, otherId: string) {
       .from(blocks)
       .where(or(and(eq(blocks.blockerId, meId), eq(blocks.blockedId, otherId)), and(eq(blocks.blockerId, otherId), eq(blocks.blockedId, meId))))
       .limit(1),
-    db.select({ at: users.suspendedAt }).from(users).where(eq(users.id, otherId)).limit(1),
+    db.select({ at: users.suspendedAt, sameWorld: sql<boolean>`${sameWorld(meId, users.googleId)}` }).from(users).where(eq(users.id, otherId)).limit(1),
   ]);
-  return !!block || !!other?.at;
+  return !!block || !!other?.at || other?.sameWorld === false;
 }
 
 // Everyone I blocked and everyone who blocked me.

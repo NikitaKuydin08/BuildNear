@@ -5,6 +5,7 @@ import { desc, eq, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { events, introRequests, rankingLogs, users } from "@/db/schema";
 import { requireAdmin } from "@/lib/organizer";
+import { isReal } from "@/lib/test-world";
 
 const fmt = (d: Date) => d.toLocaleString("en-GB", { timeZone: "Asia/Bangkok", dateStyle: "short", timeStyle: "medium" });
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "–");
@@ -45,7 +46,7 @@ async function EvaluationView() {
     .limit(80);
 
   // Intro requests: totals, and the acceptance rate split by what the Brain did to that person's position for the sender.
-  const intros = await db.select({ from: introRequests.fromUserId, to: introRequests.toUserId, status: introRequests.status }).from(introRequests);
+  const intros = await db.select({ from: introRequests.fromUserId, to: introRequests.toUserId, status: introRequests.status }).from(introRequests).innerJoin(users, eq(introRequests.fromUserId, users.id)).where(isReal(users.googleId));
   const seen = await db
     .select({
       u: rankingLogs.userId,

@@ -12,6 +12,7 @@ import { LanguagePicker } from "@/components/LanguagePicker";
 import { T } from "@/i18n/client";
 import { getT } from "@/i18n/server";
 import { eventCounts, getEventBySlug } from "@/lib/queries";
+import { reviewLoginEnabled } from "@/lib/review-login";
 import { currentAccount, safePath } from "@/lib/session";
 
 // Apple's rules for a custom button: its logo, black (or white on dark), and as large as the other sign-in buttons.
@@ -26,7 +27,7 @@ async function Arrival({ next }: { next: Promise<string | string[] | undefined> 
   if (await currentAccount()) redirect(target);
 
   const slug = target.match(/^\/events\/([^/?]+)\/checkin/)?.[1];
-  const event = slug ? await getEventBySlug(decodeURIComponent(slug)) : null;
+  const event = slug ? await getEventBySlug(decodeURIComponent(slug), null) : null;
   const counts = event ? await eventCounts(event.id) : null;
 
   // GitHub fills the profile; Google and Apple cannot, so those people pass the setup screen first (it lets a finished profile straight through).
@@ -127,6 +128,11 @@ async function Arrival({ next }: { next: Promise<string | string[] | undefined> 
       <Link href="/admin/events" className="mt-3 self-center text-[11px] text-muted underline">
         <T>Staff</T>
       </Link>
+      {reviewLoginEnabled() && !target.startsWith("/native/finish") && (
+        <Link href="/review" className="mt-3 self-center text-[11px] text-muted underline">
+          <T>App review</T>
+        </Link>
+      )}
     </>
   );
 }

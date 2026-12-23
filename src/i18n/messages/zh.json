@@ -530,5 +530,12 @@
   "{n} {field} events. Your story keeps growing.": {
     "other": "已参加 {n} 场 {field} 活动。你的故事还在继续。"
   },
-  "← Back to profile": "← 返回资料"
+  "← Back to profile": "← 返回资料",
+  "App review": "应用审核",
+  "User name": "用户名",
+  "Password": "密码",
+  "That user name or password is not right.": "用户名或密码不正确。",
+  "For the app review team": "供应用审核团队使用",
+  "This opens a demo account with made-up people and events.": "这里会打开一个演示账号，其中的人和活动都是虚构的。",
+  "Demo account": "演示账号"
 }

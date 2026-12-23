@@ -5,9 +5,11 @@ import { contactLinks } from "@/lib/contacts";
 import type { BadgeFacts } from "@/lib/special-badges";
 import { distanceKm, isFresh, LOCATION_TTL_MS, NEARBY_KM } from "@/lib/presence";
 import { blockedIds, blockedWith, visibleTo } from "@/lib/safety";
+import { sameWorld } from "@/lib/test-world";
 
-export async function getEventBySlug(slug: string) {
-  const [row] = await getDb().select().from(events).where(eq(events.slug, slug)).limit(1);
+// `viewerId` is null for someone signed out. Demo events exist only for the test account they were made for, and it sees no real ones.
+export async function getEventBySlug(slug: string, viewerId: string | null) {
+  const [row] = await getDb().select().from(events).where(and(eq(events.slug, slug), sameWorld(viewerId, events.slug))).limit(1);
   return row ?? null;
 }
 
@@ -30,6 +32,7 @@ export async function listEventsFor(userId: string) {
     .select({ event: events, joinedAt: attendances.joinedAt, checkedInAt: attendances.checkedInAt })
     .from(events)
     .leftJoin(attendances, and(eq(attendances.eventId, events.id), eq(attendances.userId, userId)))
+    .where(sameWorld(userId, events.slug))
     .orderBy(asc(events.startsAt));
 }
 

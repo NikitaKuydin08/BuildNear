@@ -23,7 +23,7 @@ import { specialSrc } from "@/lib/special-badges";
 async function Welcome({ params }: { params: PageProps<"/events/[slug]/welcome">["params"] }) {
   const { slug } = await params;
   const meId = await requireUserId(`/events/${slug}/welcome`);
-  const event = await getEventBySlug(slug);
+  const event = await getEventBySlug(slug, meId);
   if (!event) notFound();
   const attendance = await getAttendance(meId, event.id);
   if (!attendance?.checkedInAt) redirect(`/events/${slug}`);

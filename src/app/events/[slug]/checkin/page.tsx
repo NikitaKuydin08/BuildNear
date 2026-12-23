@@ -23,7 +23,7 @@ async function Review({ params, searchParams }: { params: PageProps<"/events/[sl
   const given = typeof sp.t === "string" ? sp.t : "";
 
   const meId = await requireUserId(`/events/${slug}/checkin?${given ? `t=${encodeURIComponent(given)}` : `code=${encodeURIComponent(code)}`}`);
-  const event = await getEventBySlug(slug);
+  const event = await getEventBySlug(slug, meId);
   if (!event) notFound();
   const [t, attendance, me] = await Promise.all([getT(), getAttendance(meId, event.id), getUser(meId)]);
   if (!me) notFound();

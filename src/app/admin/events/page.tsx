@@ -5,6 +5,7 @@ import { getDb } from "@/db";
 import { events } from "@/db/schema";
 import { BADGE_FIELDS } from "@/lib/badge-levels";
 import { requireAdmin } from "@/lib/organizer";
+import { isReal } from "@/lib/test-world";
 import { EventTimes } from "@/components/DateTimeField";
 import { createEvent, setEventCoords, setEventField } from "./actions";
 
@@ -15,7 +16,7 @@ async function AdminView({ searchParams }: { searchParams: PageProps<"/admin/eve
   const sp = await searchParams;
   await requireAdmin("/admin/events");
 
-  const list = await getDb().select().from(events).orderBy(desc(events.startsAt));
+  const list = await getDb().select().from(events).where(isReal(events.slug)).orderBy(desc(events.startsAt));
 
   return (
     <div className="flex flex-col gap-6">
