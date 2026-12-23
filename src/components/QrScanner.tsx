@@ -4,13 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import jsQR from "jsqr";
 import { btnPrimary, btnSecondary } from "@/components/ui";
+import { T } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 
 // In-app scanner for the event QR. Decodes the camera picture on the phone (nothing is uploaded),
 // and only follows a link that belongs to this event on this site.
 export function QrScanner({ slug }: { slug: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
   const video = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -31,12 +33,12 @@ export function QrScanner({ slug }: { slug: string }) {
       try {
         const u = new URL(data, window.location.origin);
         const ok = u.origin === window.location.origin && u.pathname === `/events/${slug}/checkin` && !!u.searchParams.get("t");
-        if (!ok) return setMsg("That QR is not for this event.");
+        if (!ok) return setProblem(msg("That QR is not for this event."));
         stop();
         setOpen(false);
         router.push(u.pathname + u.search);
       } catch {
-        setMsg("That QR is not for this event.");
+        setProblem(msg("That QR is not for this event."));
       }
     }
 
@@ -65,7 +67,7 @@ export function QrScanner({ slug }: { slug: string }) {
         }
         raf = requestAnimationFrame(tick);
       } catch {
-        setMsg("Camera not available. Allow camera access, or use your phone's camera app to scan the QR.");
+        setProblem(msg("Camera not available. Allow camera access, or use your phone's camera app to scan the QR."));
         setOpen(false);
       }
     })();
@@ -79,18 +81,18 @@ export function QrScanner({ slug }: { slug: string }) {
         <div className="flex flex-col gap-2">
           <video ref={video} playsInline muted className="aspect-square w-full rounded-[18px] bg-black object-cover" />
           <button onClick={() => setOpen(false)} className={btnSecondary}>
-            Cancel
+            <T>Cancel</T>
           </button>
         </div>
       ) : (
         <button
-          onClick={() => { setMsg(null); setOpen(true); }}
+          onClick={() => { setProblem(null); setOpen(true); }}
           className={btnPrimary}
         >
-          Scan QR to check in
+          <T>Scan QR to check in</T>
         </button>
       )}
-      {msg && <p className="text-[13px] text-red-600">{msg}</p>}
+      {problem && <p className="text-[13px] text-red-600"><T>{problem}</T></p>}
     </div>
   );
 }

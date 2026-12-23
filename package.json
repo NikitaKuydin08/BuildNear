@@ -21,6 +21,9 @@
     "brain:sync": "tsx scripts/brain-sync.mts",
     "eval:seed": "tsx scripts/eval-scenarios.mts",
     "db:reset-badge": "tsx scripts/reset-badge.mts",
+    "i18n": "tsx scripts/i18n.mts",
+    "i18n:check": "tsx scripts/i18n.mts --check",
+    "test:i18n": "tsx scripts/test-i18n.mts",
     "test:qr": "tsx scripts/test-qr.mts",
     "db:clear": "tsx scripts/clear-data.mts",
     "icons": "python3 scripts/make-icons.py"

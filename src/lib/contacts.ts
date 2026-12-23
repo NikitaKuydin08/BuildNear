@@ -1,3 +1,5 @@
+import { msg } from "@/i18n/msg";
+
 // Contacts are validated on save and turned into links here, so stored text can never become a script link.
 export type ContactFields = { telegram: string | null; whatsapp: string | null; linkedin: string | null; contactEmail: string | null };
 
@@ -25,6 +27,6 @@ export function contactLinks(c: ContactFields) {
   if (c.telegram) out.push({ label: "Telegram", text: `@${c.telegram}`, href: `https://t.me/${c.telegram}` });
   if (c.whatsapp) out.push({ label: "WhatsApp", text: c.whatsapp, href: `https://wa.me/${c.whatsapp.replace(/\D/g, "")}` });
   if (c.linkedin) out.push({ label: "LinkedIn", text: c.linkedin.replace(/^https:\/\/(www\.)?/, ""), href: c.linkedin });
-  if (c.contactEmail) out.push({ label: "Email", text: c.contactEmail, href: `mailto:${c.contactEmail}` });
+  if (c.contactEmail) out.push({ label: msg("Email"), text: c.contactEmail, href: `mailto:${c.contactEmail}` });
   return out;
 }

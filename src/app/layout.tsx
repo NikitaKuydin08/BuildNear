@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import localFont from "next/font/local";
 import Link from "next/link";
 import { BottomNav } from "@/components/BottomNav";
+import { T } from "@/i18n/client";
+import { LocaleProvider } from "@/i18n/LocaleProvider";
 import "./globals.css";
 
 // Inter, self-hosted (the same file the design uses), so builds never depend on Google Fonts.
@@ -41,14 +43,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="min-h-full bg-bg" suppressHydrationWarning>
-        <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col pb-[calc(5.5rem+env(safe-area-inset-bottom))]">
-          <div className="flex-1">{children}</div>
-          <footer className="px-5 pb-4 pt-2 text-center text-[11px] text-muted">
-            <Link href="/privacy" className="underline underline-offset-2">Privacy &amp; data</Link>
-          </footer>
-        </div>
         <Suspense fallback={null}>
-          <BottomNav />
+          <LocaleProvider>
+            <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col pb-[calc(5.5rem+env(safe-area-inset-bottom))]">
+              <div className="flex-1">{children}</div>
+              <footer className="px-5 pb-4 pt-2 text-center text-[11px] text-muted">
+                <Link href="/privacy" className="underline underline-offset-2"><T>Privacy &amp; data</T></Link>
+              </footer>
+            </div>
+            <Suspense fallback={null}>
+              <BottomNav />
+            </Suspense>
+          </LocaleProvider>
         </Suspense>
       </body>
     </html>

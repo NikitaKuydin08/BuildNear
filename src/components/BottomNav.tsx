@@ -2,15 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { T } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 import { Icon, type IconName } from "@/components/ui";
 
 // Figma tab bar: People · Event · Chats · Badges. "Nearby" has no Figma screen; it is kept as a fifth tab in the same style.
 const items: { href: string; label: string; icon: IconName; match: string[] }[] = [
-  { href: "/people", label: "People", icon: "people", match: ["/people"] },
-  { href: "/events", label: "Events", icon: "calendar", match: ["/events"] },
-  { href: "/nearby", label: "Nearby", icon: "pin", match: ["/nearby"] },
-  { href: "/inbox", label: "Chats", icon: "chat", match: ["/inbox"] },
-  { href: "/badges", label: "Badges", icon: "badge", match: ["/badges"] },
+  { href: "/people", label: msg("People"), icon: "people", match: ["/people"] },
+  { href: "/events", label: msg("Events"), icon: "calendar", match: ["/events"] },
+  { href: "/nearby", label: msg("Nearby"), icon: "pin", match: ["/nearby"] },
+  { href: "/inbox", label: msg("Chats"), icon: "chat", match: ["/inbox"] },
+  { href: "/badges", label: msg("Badges"), icon: "badge", match: ["/badges"] },
 ];
 
 // One-step-deep screens use a back button instead of the tab bar (as in the Figma flow).
@@ -44,7 +46,7 @@ export function BottomNav() {
                 }`}
               >
                 <Icon name={item.icon} size={22} />
-                {item.label}
+                <T>{item.label}</T>
               </Link>
             </li>
           );

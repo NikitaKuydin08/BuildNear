@@ -2,6 +2,8 @@ import Link from "next/link";
 import { IntroControl } from "@/components/IntroControl";
 import { PersonCard, type PersonCardProps } from "@/components/PersonCard";
 import { Icon, btnPrimary, btnSecondary } from "@/components/ui";
+import { T } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 import type { IntroState } from "@/lib/queries";
 
 export type DeckItem = { card: PersonCardProps; state?: IntroState };
@@ -34,25 +36,26 @@ export function PersonDeck({ items, index, base }: { items: DeckItem[]; index: n
       <PersonCard {...item.card} />
       <div className="mt-[18px] flex gap-3">
         {i > 0 && (
-          <Link href={withIndex(base, i - 1)} aria-label="Previous person" className="flex size-[52px] shrink-0 items-center justify-center rounded-full border border-line bg-card text-muted">
+          <Link href={withIndex(base, i - 1)} className="flex size-[52px] shrink-0 items-center justify-center rounded-full border border-line bg-card text-muted">
             <Icon name="undo" size={20} />
+            <span className="sr-only"><T>Previous person</T></span>
           </Link>
         )}
         <Link href={withIndex(base, last ? 0 : i + 1)} className={`${btnSecondary} !w-auto shrink-0 px-5`}>
-          {last ? (n > 1 ? "Start over" : "Refresh") : <><Icon name="x" size={18} /> Skip</>}
+          {last ? <T>{n > 1 ? msg("Start over") : msg("Refresh")}</T> : <><Icon name="x" size={18} /> <T>Skip</T></>}
         </Link>
         <div className="min-w-0 flex-1">
           <IntroControl toUserId={item.card.userId} back={here} state={item.state} />
         </div>
       </div>
       <p className="mt-5 text-center text-[12px] text-muted">
-        A shared idea is a pretty good icebreaker. <span className="ml-1">{i + 1} / {n}</span>
+        <T>A shared idea is a pretty good icebreaker.</T> <span className="ml-1">{i + 1} / {n}</span>
       </p>
     </div>
   );
 }
 
-export function DeckEmpty({ title, body, cta }: { title: string; body: string; cta?: { href: string; label: string } }) {
+export function DeckEmpty({ title, body, cta }: { title: React.ReactNode; body: React.ReactNode; cta?: { href: string; label: string } }) {
   return (
     <div className="flex flex-col gap-2 rounded-[22px] bg-card p-6">
       <p className="text-[18px] font-semibold">{title}</p>

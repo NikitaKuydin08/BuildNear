@@ -3,6 +3,8 @@ import { notFound, redirect } from "next/navigation";
 import { Avatar } from "@/components/Avatar";
 import { ConsentJoin } from "@/components/ConsentJoin";
 import { BackBar, Chips, Eyebrow, FootNote, SectionLabel, Screen, Title, firstName, inputCls } from "@/components/ui";
+import { T } from "@/i18n/client";
+import { getT } from "@/i18n/server";
 import { makeToken, verifyToken } from "@/lib/qr-token";
 import { getAttendance, getEventBySlug, getUser } from "@/lib/queries";
 import { requireUserId } from "@/lib/session";
@@ -20,7 +22,7 @@ async function Review({ params, searchParams }: { params: PageProps<"/events/[sl
   const meId = await requireUserId(`/events/${slug}/checkin?${given ? `t=${encodeURIComponent(given)}` : `code=${encodeURIComponent(code)}`}`);
   const event = await getEventBySlug(slug);
   if (!event) notFound();
-  const [attendance, me] = await Promise.all([getAttendance(meId, event.id), getUser(meId)]);
+  const [t, attendance, me] = await Promise.all([getT(), getAttendance(meId, event.id), getUser(meId)]);
   if (!me) notFound();
 
   const stillHere = !!attendance?.checkedInAt && !(attendance.leftAt && attendance.leftAt >= attendance.checkedInAt);
@@ -32,18 +34,16 @@ async function Review({ params, searchParams }: { params: PageProps<"/events/[sl
 
   return (
     <Screen>
-      <Eyebrow className="mt-2">Step 1 of 2 · Make it yours</Eyebrow>
+      <Eyebrow className="mt-2"><T>Step 1 of 2 · Make it yours</T></Eyebrow>
       <Title className="mt-3">
-        Nice to meet
-        <br />
-        you, {firstName(me.name)}.
+        <T values={{ name: firstName(me.name) }}>{"Nice to meet\nyou, {name}."}</T>
       </Title>
 
       <div className="mt-6 flex items-center gap-4 rounded-[18px] bg-card p-4">
         <Avatar userId={me.id} name={me.name} photoAt={me.photoAt} size={56} />
         <div className="min-w-0">
           <p className="truncate text-[18px] font-semibold leading-[24px]">{me.name}</p>
-          <p className="truncate text-[12px] text-muted">@{me.githubLogin} · From GitHub</p>
+          <p className="truncate text-[12px] text-muted">@{me.githubLogin} · <T>From GitHub</T></p>
         </div>
       </div>
 
@@ -52,18 +52,18 @@ async function Review({ params, searchParams }: { params: PageProps<"/events/[sl
         <input type="hidden" name="code" value={code} />
         <input type="hidden" name="token" value={token} />
 
-        <SectionLabel className="mt-7">Builds with</SectionLabel>
+        <SectionLabel className="mt-7"><T>Builds with</T></SectionLabel>
         <div className="mt-3">
-          {me.stack.length > 0 ? <Chips items={me.stack} max={8} /> : <p className="text-[12px] text-muted">No stack found on GitHub yet. You can add it in your profile.</p>}
+          {me.stack.length > 0 ? <Chips items={me.stack} max={8} /> : <p className="text-[12px] text-muted"><T>No stack found on GitHub yet. You can add it in your profile.</T></p>}
         </div>
 
-        <SectionLabel className="mt-7">I want to explore</SectionLabel>
-        <input name="explore" defaultValue={me.tags.join(", ")} maxLength={300} placeholder="Creative tools, product design" className={`${inputCls} mt-3 min-h-[70px]`} />
-        <p className="mt-3 text-[12px] text-muted">Your interests are yours to choose.</p>
+        <SectionLabel className="mt-7"><T>I want to explore</T></SectionLabel>
+        <input name="explore" defaultValue={me.tags.join(", ")} maxLength={300} placeholder={t("Creative tools, product design")} className={`${inputCls} mt-3 min-h-[70px]`} />
+        <p className="mt-3 text-[12px] text-muted"><T>Your interests are yours to choose.</T></p>
 
         <ConsentJoin eventTitle={event.title} />
       </form>
-      <FootNote>Checking in proves you are at the venue. Your contacts stay hidden until you accept an introduction.</FootNote>
+      <FootNote><T>Checking in proves you are at the venue. Your contacts stay hidden until you accept an introduction.</T></FootNote>
     </Screen>
   );
 }
@@ -74,7 +74,7 @@ export default function CheckInPage(props: PageProps<"/events/[slug]/checkin">) 
       <Suspense fallback={null}>
         <BackFor params={props.params} />
       </Suspense>
-      <Suspense fallback={<p className="p-5 text-muted">Loading…</p>}>
+      <Suspense fallback={<p className="p-5 text-muted"><T>Loading…</T></p>}>
         <Review params={props.params} searchParams={props.searchParams} />
       </Suspense>
     </>
@@ -83,5 +83,5 @@ export default function CheckInPage(props: PageProps<"/events/[slug]/checkin">) 
 
 async function BackFor({ params }: { params: PageProps<"/events/[slug]/checkin">["params"] }) {
   const { slug } = await params;
-  return <BackBar href={`/events/${slug}`} title="Your builder profile" />;
+  return <BackBar href={`/events/${slug}`} title={<T>Your builder profile</T>} />;
 }

@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { T, useT } from "@/i18n/client";
 
 type Prompt = Event & { prompt: () => Promise<void> };
 
 // Registers the service worker and shows a one-time "add to home screen" hint:
 // a real install button on Android/Chrome, and the Share-menu steps on iPhone.
 export function InstallHint() {
+  const t = useT();
   const [prompt, setPrompt] = useState<Prompt | null>(null);
   const [ios, setIos] = useState(false);
   const [hidden, setHidden] = useState(true);
@@ -48,11 +50,11 @@ export function InstallHint() {
   return (
     <div className="flex items-center gap-3 rounded-[18px] bg-card p-3 text-sm">
       <div className="flex-1">
-        <p className="font-medium">Add BuildNear to your home screen</p>
+        <p className="font-medium"><T>Add BuildNear to your home screen</T></p>
         {ios ? (
-          <p className="text-xs text-muted">Tap the Share button in Safari, then “Add to Home Screen”.</p>
+          <p className="text-xs text-muted"><T>Tap the Share button in Safari, then “Add to Home Screen”.</T></p>
         ) : (
-          <p className="text-xs text-muted">Opens like an app, full screen.</p>
+          <p className="text-xs text-muted"><T>Opens like an app, full screen.</T></p>
         )}
       </div>
       {prompt && (
@@ -60,10 +62,10 @@ export function InstallHint() {
           onClick={async () => { await prompt.prompt(); dismiss(); }}
           className="min-h-11 rounded-[14px] bg-yellow px-4 text-sm font-semibold text-[#202127]"
         >
-          Install
+          <T>Install</T>
         </button>
       )}
-      <button onClick={dismiss} aria-label="Dismiss" className="min-h-11 px-2 text-muted">✕</button>
+      <button onClick={dismiss} aria-label={t("Dismiss")} className="min-h-11 px-2 text-muted">✕</button>
     </div>
   );
 }

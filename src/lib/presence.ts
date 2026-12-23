@@ -1,3 +1,5 @@
+import { msg, type Message } from "@/i18n/msg";
+
 // Time rules in one place.
 export const LOCATION_TTL_MS = 4 * 60 * 60 * 1000; // shared position expires after 4 h without a refresh
 export const HERE_GRACE_MS = 60 * 60 * 1000; // stays "here now" 1 h after the event ends
@@ -24,10 +26,10 @@ export function distanceKm(aLat: number, aLon: number, bLat: number, bLon: numbe
 }
 
 // Never show coordinates, only a band.
-export function distanceLabel(km: number) {
-  if (km < 1.6) return "Same area";
-  if (km < 10) return `About ${Math.round(km)} km away`;
-  return "Further away";
+export function distanceLabel(km: number): Message {
+  if (km < 1.6) return { text: msg("Same area") };
+  if (km < 10) return { text: msg("About {km} km away"), values: { km: Math.round(km) } };
+  return { text: msg("Further away") };
 }
 
 // True once the event (plus an optional grace period) is over. A helper so pages don't read the clock while rendering.

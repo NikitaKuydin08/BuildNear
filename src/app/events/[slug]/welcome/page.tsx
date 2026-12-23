@@ -4,6 +4,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { TopBar } from "@/components/TopBar";
 import { Eyebrow, IconBubble, Lead, Screen, Title, btnPrimary, btnSecondary } from "@/components/ui";
+import { T } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 import { BADGE_FIELDS, BADGE_LEVELS, badgeSrc, levelIndex } from "@/lib/badge-levels";
 import { eventCounts, fieldProgress, getAttendance, getEventBySlug } from "@/lib/queries";
 import { requireUserId } from "@/lib/session";
@@ -28,29 +30,17 @@ async function Welcome({ params }: { params: PageProps<"/events/[slug]/welcome">
 
   return (
     <Screen>
-      <Eyebrow className="mt-4">Step 2 of 2 · You’re in</Eyebrow>
+      <Eyebrow className="mt-4"><T>Step 2 of 2 · You’re in</T></Eyebrow>
       <div className="mt-10 self-center">
         <IconBubble name="check" />
       </div>
       <Title size={30} className="mt-9">
-        {others > 0 ? (
-          <>
-            Someone interesting
-            <br />
-            is already here.
-          </>
-        ) : (
-          <>
-            You’re the first
-            <br />
-            one here.
-          </>
-        )}
+        <T>{others > 0 ? msg("Someone interesting\nis already here.") : msg("You’re the first\none here.")}</T>
       </Title>
       <Lead className="mt-4 text-[16px] leading-[24px]">
-        You’re visible at {event.title}.
+        <T values={{ event: event.title }}>{"You’re visible at {event}."}</T>
         <br />
-        {others > 0 ? "Find a shared interest and say hello." : "People show up here as they check in."}
+        <T>{others > 0 ? msg("Find a shared interest and say hello.") : msg("People show up here as they check in.")}</T>
       </Lead>
 
       {field && level && (
@@ -67,7 +57,7 @@ async function Welcome({ params }: { params: PageProps<"/events/[slug]/welcome">
 
       <div className="mt-9 flex flex-col gap-3">
         <Link href={`/people?event=${slug}`} className={btnPrimary}>
-          Meet the builders
+          <T>Meet the builders</T>
         </Link>
         {field && level && (
           <Link href="/badges" className={btnSecondary}>
@@ -75,7 +65,7 @@ async function Welcome({ params }: { params: PageProps<"/events/[slug]/welcome">
           </Link>
         )}
       </div>
-      <p className="mt-6 text-center text-[11px] text-muted">Checked in with the event QR · No GPS location collected</p>
+      <p className="mt-6 text-center text-[11px] text-muted"><T>Checked in with the event QR · No GPS location collected</T></p>
     </Screen>
   );
 }
@@ -84,7 +74,7 @@ export default function WelcomePage(props: PageProps<"/events/[slug]/welcome">) 
   return (
     <>
       <TopBar />
-      <Suspense fallback={<p className="p-5 text-muted">Loading…</p>}>
+      <Suspense fallback={<p className="p-5 text-muted"><T>Loading…</T></p>}>
         <Welcome params={props.params} />
       </Suspense>
     </>

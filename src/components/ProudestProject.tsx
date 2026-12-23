@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { removeProject } from "@/app/profile/actions";
+import { T, useT } from "@/i18n/client";
 
 type P = { id?: string; title: string; description: string; stack: string; url: string };
 
@@ -12,6 +13,7 @@ const outline = "flex min-h-12 w-full items-center justify-center rounded-[14px]
 // Collapsed by default. The fields stay in the form while hidden, so saving never loses the project.
 // Remove deletes the saved project right away (after a confirmation).
 export function ProudestProject({ initial }: { initial: P | null }) {
+  const t = useT();
   const [current, setCurrent] = useState<P | null>(initial);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -47,29 +49,29 @@ export function ProudestProject({ initial }: { initial: P | null }) {
 
       {/* key: after a removal the fields are rebuilt empty */}
       <div hidden={!open} key={current?.id ?? "empty"} className="flex flex-col gap-2">
-        <input name="pftitle" defaultValue={current?.title ?? ""} placeholder="Title" maxLength={60} className={input} />
-        <input name="pfdesc" defaultValue={current?.description ?? ""} placeholder="One line about it" maxLength={140} className={input} />
-        <input name="pfstack" defaultValue={current?.stack ?? ""} placeholder="Stack (comma separated)" className={input} />
-        <input name="pfurl" defaultValue={current?.url ?? ""} placeholder="Link (optional, https://…)" autoCapitalize="none" className={input} />
+        <input name="pftitle" defaultValue={current?.title ?? ""} placeholder={t("Title")} maxLength={60} className={input} />
+        <input name="pfdesc" defaultValue={current?.description ?? ""} placeholder={t("One line about it")} maxLength={140} className={input} />
+        <input name="pfstack" defaultValue={current?.stack ?? ""} placeholder={t("Stack (comma separated)")} className={input} />
+        <input name="pfurl" defaultValue={current?.url ?? ""} placeholder={t("Link (optional, https://…)")} autoCapitalize="none" className={input} />
       </div>
 
-      {error && <p className="text-sm text-red-600">Could not remove it. Try again.</p>}
+      {error && <p className="text-sm text-red-600"><T>Could not remove it. Try again.</T></p>}
       <div className="flex flex-col gap-2">
         <button type="button" onClick={() => setOpen(!open)} className={outline}>
-          {open ? "Hide" : has ? "Edit" : "Write it myself"}
+          {open ? t("Hide") : has ? t("Edit") : t("Write it myself")}
         </button>
-        <Link href="/profile/repos" className={outline}>Pick it from my GitHub repositories</Link>
+        <Link href="/profile/repos" className={outline}><T>Pick it from my GitHub repositories</T></Link>
         {has && !asking && (
           <button type="button" disabled={busy} onClick={() => setAsking(true)} className="min-h-11 text-sm text-muted underline disabled:opacity-50">
-            {busy ? "Removing…" : "Remove proudest project"}
+            {busy ? t("Removing…") : t("Remove proudest project")}
           </button>
         )}
         {has && asking && (
           <div className="flex flex-col gap-2 rounded-xl border border-red-300 p-3 dark:border-red-900">
-            <p className="text-sm">Delete your proudest project from your profile right away?</p>
+            <p className="text-sm"><T>Delete your proudest project from your profile right away?</T></p>
             <div className="flex gap-2">
-              <button type="button" onClick={remove} className="min-h-11 flex-1 rounded-[14px] bg-red-600 px-4 text-sm font-medium text-white">Yes, delete</button>
-              <button type="button" onClick={() => setAsking(false)} className="min-h-11 flex-1 rounded-[14px] border border-line bg-card px-4 text-sm font-medium">Cancel</button>
+              <button type="button" onClick={remove} className="min-h-11 flex-1 rounded-[14px] bg-red-600 px-4 text-sm font-medium text-white"><T>Yes, delete</T></button>
+              <button type="button" onClick={() => setAsking(false)} className="min-h-11 flex-1 rounded-[14px] border border-line bg-card px-4 text-sm font-medium"><T>Cancel</T></button>
             </div>
           </div>
         )}

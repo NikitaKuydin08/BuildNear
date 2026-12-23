@@ -59,6 +59,10 @@ Sign-in uses a GitHub App with read-only **Metadata** access. To add a private r
 - Testnet only. Badges have no monetary value.
 - Scripts: `npm run chain:compile`, `chain:wallet`, `chain:deploy`, `test:contract`.
 
+## Languages
+
+English, Thai, Russian, Japanese, Simplified Chinese and Spanish. The app follows the phone's language, and people can change it on the welcome page and on their profile. [src/i18n/README.md](src/i18n/README.md) explains how it works and how to add a language.
+
 ## Tech
 
 Next.js 16 (App Router, Cache Components), React 19, Tailwind CSS 4, Auth.js v5, Drizzle ORM on Neon Postgres, Living Brain SDK, viem for BSC testnet (Solidity badge contract in `contracts/`, built on OpenZeppelin).

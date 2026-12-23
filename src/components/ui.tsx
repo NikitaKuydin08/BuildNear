@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { T, When } from "@/i18n/client";
 
 // Small design kit that follows the BuildNear Figma mobile screens (390 px wide, Inter, yellow + purple).
 // Class strings are exported so forms and links can share the exact button look.
@@ -127,12 +128,12 @@ export function Chip({ children, tone = "grey" }: { children: React.ReactNode; t
   );
 }
 
-export function Chips({ items, tone = "grey", max = 6 }: { items: string[]; tone?: "grey" | "lilac"; max?: number }) {
+export function Chips({ items, tone = "grey", max = 6 }: { items: React.ReactNode[]; tone?: "grey" | "lilac"; max?: number }) {
   if (items.length === 0) return null;
   return (
     <div className="flex flex-wrap gap-[7px]">
-      {items.slice(0, max).map((s) => (
-        <Chip key={s} tone={tone}>
+      {items.slice(0, max).map((s, i) => (
+        <Chip key={i} tone={tone}>
           {s}
         </Chip>
       ))}
@@ -141,12 +142,13 @@ export function Chips({ items, tone = "grey", max = 6 }: { items: string[]; tone
 }
 
 // Header for screens that are one step deep: back chevron + title (+ a purple line under it).
-export function BackBar({ href, title, sub }: { href: string; title: string; sub?: string }) {
+export function BackBar({ href, title, sub }: { href: string; title: React.ReactNode; sub?: React.ReactNode }) {
   return (
     <header className="sticky top-0 z-20 bg-bg/95 pt-[env(safe-area-inset-top)] backdrop-blur">
       <div className="flex min-h-[68px] items-center gap-2 px-3">
-        <Link href={href} aria-label="Back" className="flex size-11 items-center justify-center rounded-[12px] text-ink hover:bg-purple/5">
+        <Link href={href} className="flex size-11 items-center justify-center rounded-[12px] text-ink hover:bg-purple/5">
           <Icon name="back" />
+          <span className="sr-only"><T>Back</T></span>
         </Link>
         <div className="min-w-0">
           <p className="truncate text-[19px] font-semibold leading-[26px] text-ink">{title}</p>
@@ -171,13 +173,6 @@ export function IconBubble({ name, size = 106 }: { name: IconName; size?: 106 | 
   );
 }
 
-const posterDate = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Bangkok", weekday: "short", day: "numeric", month: "short" });
-const posterTime = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit" });
-
-export function eventWhen(d: Date) {
-  return `${posterDate.format(d)} · ${posterTime.format(d)}`;
-}
-
 // The yellow event poster (Figma "SHIP & SIP" card): big uppercase title, code icon, date line.
 export function Poster({ title, startsAt, compact = false }: { title: string; startsAt: Date; compact?: boolean }) {
   const words = title.toUpperCase().split(/\s+/);
@@ -188,7 +183,7 @@ export function Poster({ title, startsAt, compact = false }: { title: string; st
   const long = title.length > 18;
   return (
     <div className={`relative overflow-hidden rounded-[24px] bg-yellow p-5 text-[#202127] ${compact ? "min-h-[180px]" : "min-h-[208px]"}`}>
-      {!compact && <p className="text-[10px] font-semibold uppercase tracking-[1px]">BuildNear / Community sessions</p>}
+      {!compact && <p className="text-[10px] font-semibold uppercase tracking-[1px]"><T>BuildNear / Community sessions</T></p>}
       <p className={`${compact ? "mt-1" : "mt-4"} max-w-[75%] break-words font-semibold tracking-[-1px] ${long ? "text-[34px] leading-[36px]" : "text-[48px] leading-[49px]"}`}>
         {lines.map((l, i) => (
           <span key={i} className="block">
@@ -200,16 +195,16 @@ export function Poster({ title, startsAt, compact = false }: { title: string; st
         <Icon name="code" size={60} />
       </span>
       {compact ? (
-        <p className="mt-5 text-[10px] font-semibold uppercase tracking-[1px]">BuildNear / Community sessions</p>
+        <p className="mt-5 text-[10px] font-semibold uppercase tracking-[1px]"><T>BuildNear / Community sessions</T></p>
       ) : (
-        <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.5px]">{eventWhen(startsAt)} · Bangkok time</p>
+        <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.5px]"><When at={startsAt} /> · <T>Bangkok time</T></p>
       )}
     </div>
   );
 }
 
 // Lilac pill at the top of People / Chats: which event you are at.
-export function EventPill({ href, title, sub }: { href: string; title: string; sub: string }) {
+export function EventPill({ href, title, sub }: { href: string; title: string; sub: React.ReactNode }) {
   return (
     <Link href={href} className="flex min-h-[52px] items-center gap-3 rounded-[14px] bg-lilac px-4 text-purple">
       <Icon name="calendar" size={20} />
