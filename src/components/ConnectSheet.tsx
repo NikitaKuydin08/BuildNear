@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { useId, useLayoutEffect, useRef, useState, useTransition } from "react";
-import { sendIntro } from "@/app/inbox/actions";
+import { sendIntroFromSheet } from "@/app/inbox/actions";
 import { Avatar } from "@/components/Avatar";
 import { Icon, btnPrimary, firstName } from "@/components/ui";
 import { INTRO_MAX } from "@/lib/intro-draft";
@@ -20,7 +20,7 @@ type Props = { toUserId: string; name: string; photoAt?: Date | null; draft: str
 export function ConnectSheet({ toUserId, name, photoAt, draft, back }: Props) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState(draft);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<"words" | "error" | null>(null);
   const [sending, startSending] = useTransition();
   const titleId = useId();
   const leadId = useId();
@@ -56,7 +56,7 @@ export function ConnectSheet({ toUserId, name, photoAt, draft, back }: Props) {
     openedAt.current = performance.now();
     window.history.pushState(null, "", window.location.href);
     hasEntry.current = true;
-    setFailed(false);
+    setFailed(null);
     setOpen(true);
   }
 
@@ -153,13 +153,13 @@ export function ConnectSheet({ toUserId, name, photoAt, draft, back }: Props) {
     e.preventDefault();
     if (sending || motion.current?.closing || performance.now() - openedAt.current < ARM_MS) return;
     const data = new FormData(e.currentTarget);
-    setFailed(false);
+    setFailed(null);
     startSending(async () => {
       try {
-        await sendIntro(data);
+        if ((await sendIntroFromSheet(data)) === "words") setFailed("words");
       } catch (err) {
         unstable_rethrow(err); // the redirect to "Introduction sent"
-        setFailed(true);
+        setFailed("error");
       }
     });
   }
@@ -272,7 +272,7 @@ export function ConnectSheet({ toUserId, name, photoAt, draft, back }: Props) {
                   </span>
                 </p>
                 <p role="alert" className="text-[13px] font-medium leading-[19px] text-ink">
-                  {failed && <span className="mt-3 block rounded-[12px] bg-gold px-3.5 py-2.5">That didn’t send. Your note is still here, so try again.</span>}
+                  {failed && <span className="mt-3 block rounded-[12px] bg-gold px-3.5 py-2.5">{failed === "words" ? "Not sent: your note contains words that are not allowed here." : "That didn’t send. Your note is still here, so try again."}</span>}
                 </p>
               </div>
             </div>

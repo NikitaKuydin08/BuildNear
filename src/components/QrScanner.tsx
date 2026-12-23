@@ -3,7 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import jsQR from "jsqr";
+import { isNative, scanQr } from "@/lib/native";
 import { btnPrimary, btnSecondary } from "@/components/ui";
+
+// The path to open when the QR is a check-in link of this event on this site, else null.
+function checkInPath(data: string, slug: string) {
+  try {
+    const u = new URL(data, window.location.origin);
+    return u.origin === window.location.origin && u.pathname === `/events/${slug}/checkin` && u.searchParams.get("t") ? u.pathname + u.search : null;
+  } catch {
+    return null;
+  }
+}
 
 // In-app scanner for the event QR. Decodes the camera picture on the phone (nothing is uploaded),
 // and only follows a link that belongs to this event on this site.
@@ -12,6 +23,17 @@ export function QrScanner({ slug }: { slug: string }) {
   const [open, setOpen] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const video = useRef<HTMLVideoElement>(null);
+
+  // In the iPhone app the system scanner is used; the web camera below is the fallback.
+  async function begin() {
+    setMsg(null);
+    if (!isNative()) return setOpen(true);
+    const r = await scanQr();
+    if (!r.ok) return r.why === "unavailable" ? setOpen(true) : undefined;
+    const path = checkInPath(r.value, slug);
+    if (path) router.push(path);
+    else setMsg("That QR is not for this event.");
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -28,16 +50,11 @@ export function QrScanner({ slug }: { slug: string }) {
     }
 
     function handle(data: string) {
-      try {
-        const u = new URL(data, window.location.origin);
-        const ok = u.origin === window.location.origin && u.pathname === `/events/${slug}/checkin` && !!u.searchParams.get("t");
-        if (!ok) return setMsg("That QR is not for this event.");
-        stop();
-        setOpen(false);
-        router.push(u.pathname + u.search);
-      } catch {
-        setMsg("That QR is not for this event.");
-      }
+      const path = checkInPath(data, slug);
+      if (!path) return setMsg("That QR is not for this event.");
+      stop();
+      setOpen(false);
+      router.push(path);
     }
 
     function tick() {
@@ -84,7 +101,7 @@ export function QrScanner({ slug }: { slug: string }) {
         </div>
       ) : (
         <button
-          onClick={() => { setMsg(null); setOpen(true); }}
+          onClick={begin}
           className={btnPrimary}
         >
           Scan QR to check in

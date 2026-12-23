@@ -2,13 +2,13 @@
 
 Meet the right builders at tech events. A mobile-first web app (installable as a PWA).
 
-You sign in with GitHub or Google, check in at the venue by scanning a QR code, and see who else is there, ranked by who you would actually click with. Contacts stay hidden until both sides agree.
+You sign in with GitHub, Apple or Google, check in at the venue by scanning a QR code, and see who else is there, ranked by who you would actually click with. Contacts stay hidden until both sides agree.
 
 Live: https://buildnear-eight.vercel.app
 
 ## What it does
 
-- **GitHub or Google sign-in.** With GitHub, your profile (name, main languages) comes from your public repositories. With Google, you write it yourself. You can edit everything.
+- **GitHub, Apple or Google sign-in.** With GitHub, your profile (name, main languages) comes from your public repositories. With Apple or Google, you write it yourself. You can edit everything.
 - **Check in at the venue.** The organizer shows a QR code that changes every 30 seconds. Scanning it signs you in (if needed) and checks you in. A typed code is the fallback. Check-in only works from 2 hours before the event until it ends.
 - **People feed** for the event you are at:
   - **Everyone**: all checked-in people.
@@ -32,12 +32,14 @@ It never receives contact details, photos, location, or declined intros.
 
 The Brain is only used for **ranking**: the app asks it which profiles are closest in meaning to yours and shows the similarity as a percentage. Text written by the Brain is **not** shown to other users, because its summaries can mention who met whom. If the Brain is off or slow, the app falls back to the plain score and keeps working.
 
-## Two ways to sign in
+## Three ways to sign in
 
 - **GitHub** builds the profile for you (name, main languages, topics), with no form to fill in.
 - **Google** is for people without GitHub. Google only gives a name, so the app asks for the rest: what you build with and the fields you care about. At an event those questions are part of the check-in screen; otherwise they are on `/profile/setup`, shown until the profile has something in it. Only the `openid profile` scopes are requested, so the app never sees the email address.
 
-GitHub and Google accounts are separate, even for the same person. Admin access is by GitHub login only.
+- **Apple** works like Google. Apple sends the name only at the very first sign-in, and only if the person shares it. The email address is not requested. The App Store requires this option next to GitHub and Google.
+
+Accounts from different providers are separate, even for the same person. Admin access is by GitHub login only.
 
 ### Turn on Google sign-in
 
@@ -48,13 +50,17 @@ GitHub and Google accounts are separate, even for the same person. Admin access 
 3. Set the app's audience to **External** and publish it to **In production**. In "Testing", only listed test users can sign in.
 4. Put the client ID and secret in `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`, in `.env.local` and in Vercel, then redeploy. The button is hidden until both are set.
 
+### Turn on Sign in with Apple
+
+It needs a paid Apple developer account. The steps are in [docs/app-store.md](docs/app-store.md#sign-in-with-apple).
+
 ## GitHub App permissions
 
 Sign-in uses a GitHub App with read-only **Metadata** access. To add a private repository as a project, a person installs the App on just the repositories they pick. Only the name, description and main language are copied, never code. No webhooks are used.
 
 ## How it works
 
-1. Scan the event QR (or type the code) and sign in with GitHub or Google.
+1. Scan the event QR (or type the code) and sign in with GitHub, Apple or Google.
 2. Review your profile and consent to join the event.
 3. Browse the people at the event, one card at a time, with a "why matched" line.
 4. Send an intro request with a short note. Contacts stay hidden.

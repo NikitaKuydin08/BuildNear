@@ -10,7 +10,7 @@ import { saveSetup } from "../actions";
 
 const label = "flex flex-col gap-2 text-[11px] font-semibold uppercase tracking-[1.1px] text-muted";
 
-// Google sign-in lands here: Google knows a name but not what someone builds, and matching needs that.
+// Google and Apple sign-in land here: they know a name at most, but not what someone builds, and matching needs that.
 // Anyone who already has a profile passes straight through, so it is seen only the first time.
 async function Setup({ searchParams }: { searchParams: PageProps<"/profile/setup">["searchParams"] }) {
   const next = safePath((await searchParams).next);

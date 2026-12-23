@@ -4,9 +4,11 @@ import { Avatar } from "@/components/Avatar";
 import { ConsentJoin } from "@/components/ConsentJoin";
 import { FieldPicker } from "@/components/FieldPicker";
 import { BackBar, Chips, Eyebrow, FootNote, SectionLabel, Screen, Title, firstName, inputCls } from "@/components/ui";
+import { brainEnabled } from "@/lib/brain";
 import { makeToken, verifyToken } from "@/lib/qr-token";
 import { getAttendance, getEventBySlug, getUser } from "@/lib/queries";
 import { requireUserId } from "@/lib/session";
+import { signedInWith } from "@/lib/signed-in-with";
 import { checkIn } from "../../actions";
 
 // Figma 02/03 · Review profile + visibility consent. Opened by scanning the event QR (after sign-in).
@@ -31,7 +33,7 @@ async function Review({ params, searchParams }: { params: PageProps<"/events/[sl
   // so reading the profile and ticking the box never makes the scan expire.
   const token = given && verifyToken(event.id, given) ? makeToken(event.id) : given;
 
-  // Signed in with Google and nothing written yet: ask for the basics right here, so matching has something to work with.
+  // Signed in without GitHub and nothing written yet: ask for the basics right here, so matching has something to work with.
   const manual = !me.githubLogin && me.stack.length === 0 && me.topics.length === 0;
 
   return (
@@ -47,7 +49,7 @@ async function Review({ params, searchParams }: { params: PageProps<"/events/[sl
         <Avatar userId={me.id} name={me.name} photoAt={me.photoAt} size={56} />
         <div className="min-w-0">
           <p className="truncate text-[18px] font-semibold leading-[24px]">{me.name}</p>
-          <p className="truncate text-[12px] text-muted">{me.githubLogin ? `@${me.githubLogin} · From GitHub` : "Signed in with Google"}</p>
+          <p className="truncate text-[12px] text-muted">{signedInWith(me)}</p>
         </div>
       </div>
 
@@ -84,7 +86,7 @@ async function Review({ params, searchParams }: { params: PageProps<"/events/[sl
         <input name="explore" defaultValue={me.tags.join(", ")} maxLength={300} placeholder="Creative tools, product design" className={`${inputCls} mt-3 min-h-[70px]`} />
         <p className="mt-3 text-[12px] text-muted">Your interests are yours to choose.</p>
 
-        <ConsentJoin eventTitle={event.title} />
+        <ConsentJoin eventTitle={event.title} askAi={brainEnabled() && !me.aiConsent} />
       </form>
       <FootNote>Checking in proves you are at the venue. Your contacts stay hidden until you accept an introduction.</FootNote>
     </Screen>

@@ -38,4 +38,5 @@ save("icon-192.png", 192, 1.0)
 save("icon-512.png", 512, 1.0)
 save("icon-maskable-512.png", 512, 0.78)   # keeps the mark inside the safe zone so phones can crop it
 save("apple-touch-icon.png", 180, 0.95)    # iOS draws its own rounded corners
+mark(1.0).save("ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png")  # App Store icon: 1024 px, no transparency
 print("icons ok")

@@ -3,9 +3,13 @@ import Link from "next/link";
 import { signOut } from "@/auth";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { BackBar, Eyebrow, Screen, Title, btnPrimary, btnSecondary, firstName, inputCls } from "@/components/ui";
+import { AiConsent } from "@/components/AiConsent";
+import { DownloadDataButton } from "@/components/DownloadDataButton";
 import { FieldPicker } from "@/components/FieldPicker";
 import { DeleteAccountButton } from "@/components/DeleteAccountButton";
+import { brainEnabled } from "@/lib/brain";
 import { FIELD_KEYS } from "@/lib/fields";
+import { signedInWith } from "@/lib/signed-in-with";
 import { isAdminLogin } from "@/lib/organizer";
 import { getUser, listProjects } from "@/lib/queries";
 import { requireUserId } from "@/lib/session";
@@ -37,7 +41,7 @@ async function ProfileForm({ searchParams }: { searchParams: PageProps<"/profile
         <PhotoUpload userId={me.id} name={me.name} photoAt={me.photoAt ? me.photoAt.getTime() : null} />
         <div>
           <p className="text-[18px] font-semibold">{me.name}</p>
-          <p className="text-[12px] text-muted">{me.githubLogin ? `@${me.githubLogin} · From GitHub` : "Signed in with Google"}</p>
+          <p className="text-[12px] text-muted">{signedInWith(me)}</p>
           <p className="mt-2 text-[13px] leading-[19px] text-muted">{me.githubLogin ? "Your stack comes from your public GitHub. Edit anything." : "You write this profile yourself. The more you add, the better your matches."} Your contacts stay hidden until an intro is accepted.</p>
           <Link href={`/people/${me.id}`} className="mt-2 inline-block text-[13px] font-semibold text-purple">See how others see you</Link>
         </div>
@@ -123,6 +127,8 @@ async function ProfileForm({ searchParams }: { searchParams: PageProps<"/profile
         <label className={label}>Email<input name="contactEmail" type="email" defaultValue={me.contactEmail ?? ""} placeholder="you@example.com" autoCapitalize="none" className={input} /></label>
       </section>
 
+      {brainEnabled() && <AiConsent checked={me.aiConsent} />}
+
       {sp.saved && <p className="text-[13px] font-semibold text-purple">Saved.</p>}
       <button className={btnPrimary} type="submit">
         Save
@@ -171,7 +177,9 @@ export default function ProfilePage(props: PageProps<"/profile">) {
         <AdminLink />
       </Suspense>
       <div className="flex flex-col gap-3">
-        <a href="/api/me/export" className={outlineBtn}>Download my data</a>
+        <Link href="/profile/blocked" className={outlineBtn}>Blocked people</Link>
+        <Link href="/support" className={outlineBtn}>Help and rules</Link>
+        <DownloadDataButton />
         <DeleteAccountButton />
         <form
           action={async () => {

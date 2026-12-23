@@ -9,6 +9,8 @@ export const users = pgTable("users", {
   githubLogin: text("github_login"),
   // Google's "sub" claim: stable for life, unlike an email address. The email itself is not requested or stored.
   googleId: text("google_id").unique(),
+  // Apple's "sub" claim. It belongs to the Apple developer account that publishes the app, so moving the app to another account needs a migration.
+  appleId: text("apple_id").unique(),
   name: text("name").notNull(),
   avatarUrl: text("avatar_url"),
   stack: text("stack").array().notNull().default(sql`'{}'::text[]`),
@@ -32,6 +34,10 @@ export const users = pgTable("users", {
   locationAt: timestamp("location_at", { withTimezone: true }),
   // Set when the user uploads a picture. The picture itself lives in user_photos, so it is not loaded with every profile query.
   photoAt: timestamp("photo_at", { withTimezone: true }),
+  // Explicit permission to send a profile summary to the Living Brain (a third-party AI service). Off until the person turns it on.
+  aiConsent: boolean("ai_consent").notNull().default(false),
+  // Set by an admin after a report. A suspended person is hidden from everyone and cannot use the app.
+  suspendedAt: timestamp("suspended_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -143,4 +149,35 @@ export const messages = pgTable("messages", {
   fromUserId: uuid("from_user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   body: text("body").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// One row per "A blocked B". It works both ways in the app: neither person sees or can contact the other.
+export const blocks = pgTable(
+  "blocks",
+  {
+    blockerId: uuid("blocker_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    blockedId: uuid("blocked_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.blockerId, t.blockedId] })],
+);
+
+// Reports go to the admins. If the reporter deletes their account the report stays without a name; if the reported
+// person deletes theirs, it goes with them.
+export const reports = pgTable("reports", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  reporterId: uuid("reporter_id").references(() => users.id, { onDelete: "set null" }),
+  reportedId: uuid("reported_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  // A key from REPORT_REASONS.
+  reason: text("reason").notNull(),
+  details: text("details").notNull().default(""),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+});
+
+// Where to send notifications: one row per phone that allowed them. Removed on sign-out and when Apple says the token is dead.
+export const deviceTokens = pgTable("device_tokens", {
+  token: text("token").primaryKey(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

@@ -114,14 +114,17 @@ async function Profile({ params }: { params: PageProps<"/people/[id]">["params"]
         {isMe ? (
           <Link href="/profile" className={btnSecondary}>Edit my profile</Link>
         ) : (
-          <IntroControl
-            toUserId={id}
-            name={person.name}
-            photoAt={person.photoAt}
-            draft={introDraft({ them: firstName(person.name), myStack: me?.stack[0], project: proudest?.title })}
-            back={`/people/${id}`}
-            state={states.get(id)}
-          />
+          <div className="flex flex-col items-center gap-3">
+            <IntroControl
+              toUserId={id}
+              name={person.name}
+              photoAt={person.photoAt}
+              draft={introDraft({ them: firstName(person.name), myStack: me?.stack[0], project: proudest?.title })}
+              back={`/people/${id}`}
+              state={states.get(id)}
+            />
+            <Link href={`/people/${id}/report`} className="px-4 py-3 text-[13px] text-muted underline underline-offset-2">Report or block</Link>
+          </div>
         )}
       </div>
     </Screen>

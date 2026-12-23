@@ -20,7 +20,7 @@ async function RepoList({ searchParams }: { searchParams: PageProps<"/profile/re
   const me = await getUser(await requireUserId("/profile/repos"));
   const token = await githubToken();
   if (!me) return null;
-  // Signed in with Google: there are no repositories to import.
+  // Signed in without GitHub: there are no repositories to import.
   if (!me.githubLogin) redirect("/profile");
   if (!token) return <p className="text-sm text-muted">{ERRORS.token}</p>;
 
