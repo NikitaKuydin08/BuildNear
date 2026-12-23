@@ -22,7 +22,6 @@ const HIDDEN = [
   /^\/people\/filters/,
   /^\/people\/[^/]+\/(intro|sent|report)/,
   /^\/inbox\/[^/]+/,
-  /^\/badges\/(wallet|claimed)/,
 ];
 
 export function BottomNav() {

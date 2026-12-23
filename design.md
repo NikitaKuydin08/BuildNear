@@ -1,4 +1,6 @@
 # BNB Hack Bangkok: design pages (approved 2026-11-26)
+
+> Historical document. The blockchain badge described here was removed in December 2026; see "Badges" in README.md for how badges work now.
  
 Working name: BuilderMatch (placeholder). Solo builder: Nikita. Event: BNB Hack Bangkok, Nov 25-27, 2026. Tracks: Developer Track + ChatAndBuild (Living Brain). Skipped: Flap, OpenFour, CoinMarketCap, Cournot, AWS.
  

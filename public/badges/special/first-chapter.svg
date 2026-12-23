@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 150" role="img" aria-labelledby="badge-title">
+  <title id="badge-title">First chapter</title>
+  <style>
+    svg {
+      --enamel-light: #46397f;
+      --enamel-shade: #1d1740;
+      --symbol-light: #fff6df;
+      --symbol-shade: #f1c56d;
+      --champagne-light: #fff0d5;
+      --champagne-mid: #d5a879;
+      --champagne-edge: #a77b57;
+    }
+  </style>
+  <defs>
+    <linearGradient id="metal" x2=".22" y2="1">
+      <stop stop-color="var(--champagne-light)"/>
+      <stop offset=".32" stop-color="var(--champagne-mid)"/>
+      <stop offset=".65" stop-color="var(--champagne-light)"/>
+      <stop offset="1" stop-color="var(--champagne-edge)"/>
+    </linearGradient>
+    <linearGradient id="enamel" x2=".35" y2="1">
+      <stop stop-color="var(--enamel-light)"/>
+      <stop offset="1" stop-color="var(--enamel-shade)"/>
+    </linearGradient>
+    <linearGradient id="symbol" x2=".3" y2="1">
+      <stop stop-color="var(--symbol-light)"/>
+      <stop offset="1" stop-color="var(--symbol-shade)"/>
+    </linearGradient>
+  </defs>
+  <g id="ribbon" stroke-linejoin="round">
+    <path d="M62 104 48 143l16-4 9 9 15-38Z" fill="#7755dc" stroke="#4c33a3" stroke-width="1.5"/>
+    <path d="m118 104 14 39-16-4-9 9-15-38Z" fill="#6544c8" stroke="#4c33a3" stroke-width="1.5"/>
+  </g>
+  <g id="medal">
+    <circle cx="90" cy="73" r="56" fill="#513427"/>
+    <circle cx="90" cy="70" r="56" fill="url(#metal)" stroke="var(--champagne-edge)"/>
+    <circle cx="90" cy="70" r="52" fill="none" stroke="var(--champagne-light)"/>
+    <circle cx="90" cy="70" r="49" fill="url(#enamel)" stroke="var(--enamel-shade)" stroke-width="1.5"/>
+  </g>
+  <g id="symbol-art">
+    <path d="M90 55c-7-6-17-8-27-7v33c10-1 20 1 27 7 7-6 17-8 27-7V48c-10-1-20 1-27 7Z" fill="url(#symbol)"/>
+    <path d="M90 56v31M70 57q7 0 13 4M70 66q7 0 13 4M110 57q-7 0-13 4M110 66q-7 0-13 4" fill="none" stroke="var(--enamel-shade)" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+</svg>

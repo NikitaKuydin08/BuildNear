@@ -105,7 +105,7 @@ async function Arrival({ next }: { next: Promise<string | string[] | undefined> 
       {(appleEnabled || googleEnabled) && (
         <p className="mt-2 text-center text-[12px] text-muted">No GitHub? Use {[appleEnabled && "Apple", googleEnabled && "Google"].filter(Boolean).join(" or ")} and write your profile yourself.</p>
       )}
-      <p className="mt-4 text-center text-[12px] text-muted">No download. No wallet needed.</p>
+      <p className="mt-4 text-center text-[12px] text-muted">No download needed.</p>
       </div>
       <p className="mt-3 text-center text-[11px] leading-[16px] text-muted">
         By signing in you agree to the <Link href="/terms" className="underline">community rules</Link> and the <Link href="/privacy" className="underline">privacy notice</Link>: what we collect, why, and how to delete it.
