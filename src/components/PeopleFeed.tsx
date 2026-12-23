@@ -41,6 +41,7 @@ type UserRow = {
   tags: string[];
   meetPreference: string;
   workStatus: string | null;
+  githubLogin: string | null;
 };
 
 export function cardOf(u: UserRow, extra: Partial<PersonCardProps> & { project?: FeaturedProject | null }): PersonCardProps {
@@ -49,6 +50,7 @@ export function cardOf(u: UserRow, extra: Partial<PersonCardProps> & { project?:
     photoAt: u.photoAt,
     name: u.name,
     stack: u.stack,
+    fromGitHub: !!u.githubLogin,
     topics: u.topics,
     tags: u.tags,
     meetPreference: u.meetPreference as MeetPreference,

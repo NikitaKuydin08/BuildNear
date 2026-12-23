@@ -7,9 +7,12 @@ import { after } from "next/server";
 import { getDb } from "@/db";
 import { attendances, badges, users } from "@/db/schema";
 import { confirmMint, hasBadgeOnChain, isMinterAddress, isWallet, sendMint } from "@/lib/chain";
+import { FIELD_KEYS } from "@/lib/fields";
+import { parseList } from "@/lib/parse-list";
 import { verifyToken } from "@/lib/qr-token";
 import { recordCheckIn, syncProfile } from "@/lib/brain";
 import { getBadge, getBrainUser, getEventBySlug } from "@/lib/queries";
+import { saveName } from "@/lib/save-name";
 import { requireUserId } from "@/lib/session";
 
 // Entering the venue code proves presence: valid only during the event window (2 h early to the end).
@@ -32,8 +35,14 @@ export async function checkIn(formData: FormData) {
   const db = getDb();
   // "I want to explore" from the review screen (Figma 02) is saved as the profile's interests (tags).
   if (formData.has("explore")) {
-    const tags = [...new Set(String(formData.get("explore") ?? "").split(",").map((x) => x.trim().slice(0, 30)).filter(Boolean))].slice(0, 12);
+    const tags = parseList(formData.get("explore"));
     await db.update(users).set({ tags }).where(eq(users.id, userId));
+  }
+  // Shown only to people without GitHub who have no profile yet.
+  if (formData.has("stack")) {
+    await saveName(userId, formData.get("name"));
+    const topics = formData.getAll("field").map(String).filter((k) => FIELD_KEYS.includes(k));
+    await db.update(users).set({ stack: parseList(formData.get("stack")), topics }).where(eq(users.id, userId));
   }
   await db.insert(attendances).values({ userId, eventId: event.id }).onConflictDoNothing();
   await db

@@ -7,6 +7,7 @@ import { IntroControl } from "@/components/IntroControl";
 import { MEET_BAND, Topic, WORK } from "@/components/PersonCard";
 import { BackBar, Chips, Icon, SectionLabel, Screen, btnSecondary } from "@/components/ui";
 import { T } from "@/i18n/client";
+import { msg } from "@/i18n/msg";
 import type { MeetPreference } from "@/lib/match";
 import { canConnect, fieldProgress, getUser, introStatesFor, listProjects } from "@/lib/queries";
 import { requireUserId } from "@/lib/session";
@@ -42,7 +43,7 @@ async function Profile({ params }: { params: PageProps<"/people/[id]">["params"]
           {person.workStatus && <p className="mt-1 text-[13px] text-muted"><T>{WORK[person.workStatus] ?? ""}</T></p>}
           {person.stack.length > 0 && (
             <>
-              <SectionLabel className="mt-5"><T>Builds with · From GitHub</T></SectionLabel>
+              <SectionLabel className="mt-5"><T>{person.githubLogin ? msg("Builds with · From GitHub") : msg("Builds with")}</T></SectionLabel>
               <div className="mt-2.5"><Chips items={person.stack} max={12} /></div>
             </>
           )}
