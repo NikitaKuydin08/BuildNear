@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import Link from "next/link";
 import { BottomNav } from "@/components/BottomNav";
 import { NativeBridge } from "@/components/NativeBridge";
+import { SignOutLink } from "@/components/SignOutLink";
 import "./globals.css";
 
 // Inter, self-hosted (the same file the design uses), so builds never depend on Google Fonts.
@@ -52,6 +53,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Link href="/terms" className="underline underline-offset-2">Terms</Link>
             {" · "}
             <Link href="/support" className="underline underline-offset-2">Help</Link>
+            <Suspense fallback={null}>
+              <SignOutLink />
+            </Suspense>
           </footer>
         </div>
         <NativeBridge />
