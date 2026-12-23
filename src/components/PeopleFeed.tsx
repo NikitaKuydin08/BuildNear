@@ -177,7 +177,7 @@ async function Feed({ eventId, endsAt, base, meId, tab, admin, filters, index }:
     }));
   }
 
-  return <PersonDeck items={items} index={index} base={withIndex(base, 0)} />;
+  return <PersonDeck items={items} index={index} base={withIndex(base, 0)} myStack={me?.stack[0]} />;
 }
 
 // People from every event I checked in to, ranked only by the Brain's similarity (admin only).
@@ -202,5 +202,5 @@ export async function AcrossFeed({ meId, base, index = 0 }: { meId: string; base
     }),
     state: states.get(user.id),
   }));
-  return <PersonDeck items={items} index={index} base={withIndex(base, 0)} />;
+  return <PersonDeck items={items} index={index} base={withIndex(base, 0)} myStack={me.stack[0]} />;
 }

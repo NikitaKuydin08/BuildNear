@@ -48,6 +48,7 @@ async function NearbyView({ searchParams }: { searchParams: PageProps<"/nearby">
             <PersonDeck
               base="/nearby"
               index={parseIndex(sp.i)}
+              myStack={me.stack[0]}
               items={ranked.map(({ user, km, match }) => ({
                 card: cardOf(user, { hereNow: true, distance: t.all([distanceLabel(km)]), project: projectsBy.get(user.id), why: t.all(match.why), action: match.action }),
                 state: states.get(user.id),
