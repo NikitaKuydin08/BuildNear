@@ -8,11 +8,10 @@ const SRC = "src/";
 const DIR = "src/i18n/messages/";
 const checkOnly = process.argv.includes("--check");
 
-// Screens that are English on purpose for now: organizer-only pages
-// and the privacy notice, which is translated once its new text is final.
-const ENGLISH_ONLY = /^(app\/admin|app\/privacy|components\/AutoCheckIn|components\/FeedFilters)/;
+// Screens that are English on purpose for now: organizer-only pages.
+const ENGLISH_ONLY = /^(app\/admin|components\/AutoCheckIn|components\/FeedFilters)/;
 // Names that are the same in every language.
-const NAMES = /^(buildnear|WhatsApp|Telegram|LinkedIn|HH|MM|you@example\.com|@username|Python, React, Figma)$/;
+const NAMES = /^(buildnear|GitHub|Google|Apple|Vercel|Neon|Living Brain|WhatsApp|Telegram|LinkedIn|HH|MM|you@example\.com|@username|Python, React, Figma)$/;
 
 const found: Dictionary = {};
 const hardCoded: string[] = [];

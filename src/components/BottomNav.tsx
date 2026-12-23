@@ -18,11 +18,11 @@ const items: { href: string; label: string; icon: IconName; match: string[] }[] 
 // One-step-deep screens use a back button instead of the tab bar (as in the Figma flow).
 const HIDDEN = [
   /^\/$/,
-  /^\/privacy/,
+  /^\/(privacy|terms|support|suspended)/,
   /^\/profile/,
   /^\/events\/[^/]+\/(checkin|welcome|visibility|qr)/,
   /^\/people\/filters/,
-  /^\/people\/[^/]+\/(intro|sent)/,
+  /^\/people\/[^/]+\/(intro|sent|report)/,
   /^\/inbox\/[^/]+/,
 ];
 

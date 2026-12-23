@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { T, useT } from "@/i18n/client";
+import { isNative } from "@/lib/native";
 
 type Prompt = Event & { prompt: () => Promise<void> };
 
@@ -16,6 +17,7 @@ export function InstallHint() {
   useEffect(() => {
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
 
+    if (isNative()) return;
     const standalone =
       window.matchMedia("(display-mode: standalone)").matches ||
       (navigator as Navigator & { standalone?: boolean }).standalone === true;

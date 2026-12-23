@@ -4,6 +4,7 @@ import { attendances, events, introRequests, messages, projects, users } from "@
 import { contactLinks } from "@/lib/contacts";
 import type { BadgeFacts } from "@/lib/special-badges";
 import { distanceKm, isFresh, LOCATION_TTL_MS, NEARBY_KM } from "@/lib/presence";
+import { blockedIds, blockedWith, visibleTo } from "@/lib/safety";
 
 export async function getEventBySlug(slug: string) {
   const [row] = await getDb().select().from(events).where(eq(events.slug, slug)).limit(1);
@@ -48,7 +49,7 @@ export async function listAttendees(eventId: string, meId: string) {
     .select({ user: users, checkedInAt: attendances.checkedInAt, leftAt: attendances.leftAt })
     .from(attendances)
     .innerJoin(users, eq(attendances.userId, users.id))
-    .where(and(eq(attendances.eventId, eventId), ne(attendances.userId, meId)))
+    .where(and(eq(attendances.eventId, eventId), ne(attendances.userId, meId), visibleTo(meId)))
     .orderBy(sql`${attendances.checkedInAt} desc nulls last`, desc(attendances.joinedAt));
 }
 
@@ -80,7 +81,9 @@ export async function introStatesFor(meId: string, otherIds: string[]) {
         and(eq(introRequests.toUserId, meId), inArray(introRequests.fromUserId, otherIds)),
       ),
     );
+  const hidden = await blockedIds(meId);
   for (const r of rows) {
+    if (hidden.has(r.fromUserId) || hidden.has(r.toUserId)) continue;
     const sent = r.fromUserId === meId;
     out.set(sent ? r.toUserId : r.fromUserId, { id: r.id, direction: sent ? "sent" : "received", status: r.status });
   }
@@ -98,13 +101,13 @@ export async function listInbox(meId: string) {
     .select({ req: introRequests, from: users })
     .from(introRequests)
     .innerJoin(users, eq(introRequests.fromUserId, users.id))
-    .where(eq(introRequests.toUserId, meId))
+    .where(and(eq(introRequests.toUserId, meId), visibleTo(meId)))
     .orderBy(desc(introRequests.createdAt));
   const out = await getDb()
     .select({ req: introRequests, to: users })
     .from(introRequests)
     .innerJoin(users, eq(introRequests.toUserId, users.id))
-    .where(eq(introRequests.fromUserId, meId))
+    .where(and(eq(introRequests.fromUserId, meId), visibleTo(meId)))
     .orderBy(desc(introRequests.createdAt));
   // The reveal: GitHub link and contacts are included only when the request was accepted.
   const reveal = (accepted: boolean, u: typeof users.$inferSelect) =>
@@ -222,7 +225,7 @@ export async function nearbyPeople(me: { id: string; locationLat: number | null;
   const rows = await getDb()
     .select()
     .from(users)
-    .where(and(ne(users.id, me.id), eq(users.shareLocation, true)));
+    .where(and(ne(users.id, me.id), eq(users.shareLocation, true), visibleTo(me.id)));
   return rows
     .filter((u) => u.locationLat !== null && u.locationLon !== null && isFresh(u.locationAt))
     .map((u) => ({ user: u, km: distanceKm(me.locationLat!, me.locationLon!, u.locationLat!, u.locationLon!) }))
@@ -230,8 +233,25 @@ export async function nearbyPeople(me: { id: string; locationLat: number | null;
     .sort((a, b) => a.km - b.km);
 }
 
+// Have these two people met in the app: same event, both nearby, or an intro in either direction? Ignores blocks on purpose:
+// it decides whom you may report or block.
+export async function knows(meId: string, otherId: string) {
+  if ((await inSameCircle(meId, otherId)).allowed) return true;
+  const [row] = await getDb()
+    .select({ id: introRequests.id })
+    .from(introRequests)
+    .where(or(and(eq(introRequests.fromUserId, meId), eq(introRequests.toUserId, otherId)), and(eq(introRequests.fromUserId, otherId), eq(introRequests.toUserId, meId))))
+    .limit(1);
+  return !!row;
+}
+
 // Intro requests are allowed between people who share an event, or who are both nearby right now.
 export async function canConnect(meId: string, otherId: string) {
+  if (await blockedWith(meId, otherId)) return { allowed: false, eventId: null };
+  return inSameCircle(meId, otherId);
+}
+
+async function inSameCircle(meId: string, otherId: string) {
   const eventId = await shareEvent(meId, otherId);
   if (eventId) return { allowed: true, eventId };
   const [a, b] = await Promise.all([getUser(meId), getUser(otherId)]);
@@ -257,7 +277,7 @@ export async function coAttendeesAcrossEvents(meId: string) {
     .from(attendances)
     .innerJoin(users, eq(attendances.userId, users.id))
     .innerJoin(events, eq(attendances.eventId, events.id))
-    .where(and(inArray(attendances.eventId, mine.map((m) => m.e)), ne(attendances.userId, meId), isNotNull(attendances.checkedInAt)))
+    .where(and(inArray(attendances.eventId, mine.map((m) => m.e)), ne(attendances.userId, meId), isNotNull(attendances.checkedInAt), visibleTo(meId)))
     .orderBy(desc(attendances.checkedInAt));
   const byUser = new Map<string, { user: (typeof rows)[number]["user"]; titles: string[] }>();
   for (const r of rows) {

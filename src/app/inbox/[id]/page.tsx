@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { asc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -11,6 +12,7 @@ import { dateLocale, type Translate } from "@/i18n/core";
 import { getT } from "@/i18n/server";
 import { contactLinks } from "@/lib/contacts";
 import { eventTitles, getIntro, getUser } from "@/lib/queries";
+import { blockedWith } from "@/lib/safety";
 import { requireUserId } from "@/lib/session";
 import { sendMessage } from "./actions";
 
@@ -36,7 +38,7 @@ async function Thread({ params, searchParams }: Props) {
   const intro = await getIntro(id);
   if (!intro || intro.status !== "accepted" || (intro.fromUserId !== me && intro.toUserId !== me)) notFound();
   const other = await getUser(intro.fromUserId === me ? intro.toUserId : intro.fromUserId);
-  if (!other) notFound();
+  if (!other || (await blockedWith(me, other.id))) notFound();
 
   const [t, list, titles] = await Promise.all([
     getT(),
@@ -76,6 +78,7 @@ async function Thread({ params, searchParams }: Props) {
             ))}
           </div>
         </details>
+        <Link href={`/people/${other.id}/report`} className="self-center px-4 py-3 text-[12px] text-muted underline underline-offset-2"><T>Report or block</T></Link>
 
         <ul className="mt-4 flex flex-col gap-3">
           {items.length === 0 && <li className="mt-6 text-center text-[13px] text-muted"><T>No messages yet. Say hi.</T></li>}
@@ -114,6 +117,7 @@ async function Thread({ params, searchParams }: Props) {
         <div className="mx-auto max-w-md px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
           <input type="hidden" name="introId" value={id} />
           {sp.error === "slow" && <p className="mb-2 text-[12px] text-red-600"><T>Slow down a little. Try again in a minute.</T></p>}
+          {sp.error === "words" && <p role="alert" className="mb-2 text-[12px] text-red-600"><T>That message was not sent: it contains words that are not allowed here.</T></p>}
           <div className="flex gap-3">
             <input
               name="body"

@@ -4,7 +4,7 @@ import { requireUserId } from "@/lib/session";
 
 // Admins are GitHub logins listed in ADMIN_GITHUB_LOGINS (comma separated, case-insensitive).
 // There is no shared password: you sign in with GitHub and the server checks the list.
-// People who signed in with Google have no login here, so they can never be admins.
+// People who signed in another way have no login here, so they can never be admins.
 export function isAdminLogin(login: string | null | undefined) {
   if (!login) return false;
   const list = (process.env.ADMIN_GITHUB_LOGINS ?? "")

@@ -16,7 +16,7 @@ const MAX_OTHERS = 3;
 export async function importRepo(formData: FormData) {
   const userId = await requireUserId("/profile/repos");
   const me = await getUser(userId);
-  // Signed in with Google: there are no repositories to import.
+  // Signed in without GitHub: there are no repositories to import.
   if (me && !me.githubLogin) redirect("/profile");
   const token = await githubToken();
   if (!me?.githubLogin || !token) redirect("/profile/repos?error=token");
