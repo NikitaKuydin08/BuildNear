@@ -44,6 +44,11 @@ jobs:
           xcrun simctl launch "$phone" com.buildnear.app
           sleep 12
           xcrun simctl io "$phone" screenshot shots/offline.png
+      - name: Check what the screens say
+        run: |
+          # "Sign in" alone is the button that only the app shows; the website says "Continue with GitHub" instead.
+          swift ios/ci/check-screen.swift shots/home.png "right room" "Sign in"
+          swift ios/ci/check-screen.swift shots/offline.png "offline" "Try again"
       - if: always()
         uses: actions/upload-artifact@v4
         with:
