@@ -17,7 +17,22 @@ export type MatchResult = {
   relationship: Relationship;
   action: "meet" | "chat";
   why: Message[]; // sentences, translated when they are shown
+  // Counted in "3 people here match you": a shared interest, or one hires and the other is looking.
+  // A shared tool alone is not enough: at a school where everyone writes C, everyone would match.
+  matches: boolean;
+  shared: string[]; // what you have in common, fields first
 };
+
+// The parts of a user row that matter for matching.
+export function toPerson(u: { stack: string[]; topics: string[]; tags: string[]; meetPreference: string; workStatus: string | null }): Person {
+  return {
+    stack: u.stack,
+    topics: u.topics,
+    tags: u.tags,
+    meetPreference: u.meetPreference as MeetPreference,
+    workStatus: u.workStatus as WorkStatus,
+  };
+}
 
 const norm = (xs: string[]) =>
   new Set(xs.map((x) => x.trim().toLowerCase()).filter(Boolean));
@@ -81,5 +96,5 @@ export function scorePair(me: Person, other: Person): MatchResult {
   }
 
   score = Math.max(0, Math.min(100, score));
-  return { score, relationship, action, why: reasons };
+  return { score, relationship, action, matches: sameField || jobMatch, shared: [...sharedField, ...sharedStack], why: reasons };
 }
